@@ -1,0 +1,419 @@
+CYBOARD BACKEND API ENDPOINTS
+===========================================
+
+USER OPERATIONS
+===========================================
+
+1. User Signup
+POST http://coms-3090-012.class.las.iastate.edu:8080/users/signup
+Content-Type: application/json
+
+{
+  "username": "john_doe",
+  "email": "john.doe@iastate.edu",
+  "password": "securePassword123"
+}
+
+2. User Login
+POST http://coms-3090-012.class.las.iastate.edu:8080/users/login
+Content-Type: application/json
+
+{
+  "username": "john_doe",
+  "password": "securePassword123"
+}
+
+3. Get All Users
+GET http://coms-3090-012.class.las.iastate.edu:8080/users
+
+4. Get User by ID
+GET http://coms-3090-012.class.las.iastate.edu:8080/users/1
+
+5. Get User by Username
+GET http://coms-3090-012.class.las.iastate.edu:8080/users/username/john_doe
+
+6. Update User by ID
+PUT http://coms-3090-012.class.las.iastate.edu:8080/users/1
+
+{
+  "username": "updated_username",
+  "email": "updated.email@iastate.edu",
+  "password": "newPassword123"
+}
+
+7. Update User by Username
+PUT http://coms-3090-012.class.las.iastate.edu:8080/users/username/john_doe
+
+{
+  "password": "newSecurePassword123"
+}
+
+8. Delete User
+DELETE http://coms-3090-012.class.las.iastate.edu:8080/users/1
+
+POST OPERATIONS
+===========================================
+
+9. Create New Post
+POST http://coms-3090-012.class.las.iastate.edu:8080/post
+Content-Type: application/json
+
+{
+  "title": "My First Post",
+  "content": "This is my first post content",
+  "imageURL": "http://example.com/image.jpg",
+  "classification": "regular",
+  "user": {
+    "id": 12
+  }
+}
+
+10. Get All Posts
+GET http://coms-3090-012.class.las.iastate.edu:8080/post
+
+11. Get Post by ID
+GET http://coms-3090-012.class.las.iastate.edu:8080/post/1
+
+12. Get Posts by Author
+GET http://coms-3090-012.class.las.iastate.edu:8080/post/username/john_doe
+
+13. Update Post
+PUT http://coms-3090-012.class.las.iastate.edu:8080/post/1
+
+{
+  "title": "Updated Post Title",
+  "content": "Updated post content",
+  "imageURL": "http://newimage.com/updated.jpg",
+  "classification": "featured",
+  "user": {
+    "id": 12
+  }
+}
+
+14. Like Post
+PUT http://coms-3090-012.class.las.iastate.edu:8080/post/1/like
+
+15. Delete Post
+DELETE http://coms-3090-012.class.las.iastate.edu:8080/post/1
+
+COMMENT OPERATIONS
+===========================================
+
+16. Get All Comments
+GET http://coms-3090-012.class.las.iastate.edu:8080/comments
+
+17. Get Comment by ID
+GET http://coms-3090-012.class.las.iastate.edu:8080/comments/1
+
+18. Get Comments by Post ID
+GET http://coms-3090-012.class.las.iastate.edu:8080/comments/post/123
+
+19. Create New Comment
+POST http://coms-3090-012.class.las.iastate.edu:8080/comments
+Content-Type: application/json
+
+{
+  "content": "This is my new comment on the post",
+  "author": "john_doe",
+  "postId": 125
+}
+
+20. Update Comment
+PUT http://coms-3090-012.class.las.iastate.edu:8080/comments/1
+
+{
+  "content": "This is my updated comment with new content",
+  "author": "john_doe",
+  "postId": 123
+}
+
+21. Delete Comment
+DELETE http://coms-3090-012.class.las.iastate.edu:8080/comments/1
+
+IMAGE OPERATIONS
+===========================================
+
+22. Upload Image
+POST http://coms-3090-012.class.las.iastate.edu:8080/image
+Content-Type: multipart/form-data
+
+Form Data:
+- Key: image
+- Value: [image file]
+
+23. Delete Image
+DELETE http://coms-3090-012.class.las.iastate.edu:8080/image/photo.jpg
+
+FOLLOWER OPERATIONS
+
+===========================================
+
+24. Create Follow Request
+POST http://coms-3090-012.class.las.iastate.edu:8080/follower
+
+{
+  "follower": "john_doe",
+  "following": "jane_doe"
+}
+
+
+If following user is public, follow is automatically accepted.
+
+If following user is private, follow is pending (accepted = false).
+
+25. Get All Follow Records
+GET http://coms-3090-012.class.las.iastate.edu:8080/follower
+
+26. Get Follow by ID
+GET http://coms-3090-012.class.las.iastate.edu:8080/follower/{id}
+
+27. Get All Users Who Follow a Specific User
+GET http://coms-3090-012.class.las.iastate.edu:8080/follower/follower/{username}
+
+Returns all users following {username}
+
+28. Get All Users Someone Follows
+GET http://coms-3090-012.class.las.iastate.edu:8080/follower/following/{username}
+
+Returns all users that {username} is following
+
+29. Update Follow Record
+PUT http://coms-3090-012.class.las.iastate.edu:8080/follower
+
+{
+  "id": 3,
+  "follower": "john_doe",
+  "following": "jane_doe",
+  "accepted": true
+}
+
+
+30. Accept/Reject Follow Request by ID
+PUT http://coms-3090-012.class.las.iastate.edu:8080/follower/accepted/{id}
+
+{
+  "accepted": true
+}
+
+
+Sets whether a pending follow request is accepted or not.
+
+Updates follower/following counts automatically.
+
+31. Delete Follow Record by ID
+DELETE http://coms-3090-012.class.las.iastate.edu:8080/follower/{id}
+
+Deletes follow relationship and updates user follower/following counts.
+
+LIKE OPERATIONS
+
+===========================================
+
+32. Add Like / Unlike Post
+POST http://coms-3090-012.class.las.iastate.edu:8080/like
+Content-Type: application/json
+
+{
+  "postId": 15,
+  "username": "john_doe"
+}
+
+
+✅ Behavior:
+
+If user has not liked the post before → creates a new like and updates the post’s like count.
+
+If user already liked the post → removes the like and updates the post’s like count.
+
+✅ Possible Responses:
+
+{"message":"success"} — post liked successfully.
+
+{"message":"liked post already, deleting like"} — post was unliked (like toggled off).
+
+{"message":"failure"} — invalid post or request.
+
+33. Get All Likes
+GET http://coms-3090-012.class.las.iastate.edu:8080/like
+Returns a list of all likes in the database.
+
+34. Get Like by ID
+GET http://coms-3090-012.class.las.iastate.edu:8080/like/{id}
+
+35. Get Likes by Username
+GET http://coms-3090-012.class.las.iastate.edu:8080/like/username/{username}
+Returns all likes created by a specific user.
+
+36. Get Likes by Post ID
+GET http://coms-3090-012.class.las.iastate.edu:8080/like/post/{postId}
+Returns all likes associated with a particular post.
+
+37. Get Likes by Post ID (Shown Only)
+GET http://coms-3090-012.class.las.iastate.edu:8080/like/postshown/{postId}
+Returns only likes where shown = true for a post.
+
+38. Get Like by Post and Username
+GET http://coms-3090-012.class.las.iastate.edu:8080/like/post/{postId}/{username}
+Checks if a particular user liked a particular post.
+
+39. Update Like by ID
+PUT http://coms-3090-012.class.las.iastate.edu:8080/like/{id}
+Content-Type: application/json
+
+{
+  "postId": 15,
+  "username": "john_doe",
+  "shown": true
+}
+
+
+Updates a like record (e.g., if toggling metadata or reassigning a like).
+
+✅ Response:
+
+200 OK with the updated CyLike object.
+
+404 Not Found if like ID doesn’t exist.
+
+40. Toggle Shown Boolean for Like by ID
+PUT http://coms-3090-012.class.las.iastate.edu:8080/like/shown/{id}
+Toggles the shown field between true and false for a like.
+
+✅ Response:
+
+200 OK — returns updated like.
+
+404 Not Found — like ID not found.
+
+41. Delete Like by ID
+DELETE http://coms-3090-012.class.las.iastate.edu:8080/like/{id}
+Removes a like record from the database.
+
+✅ Response:
+
+200 OK — like deleted.
+
+404 Not Found — like ID not found.
+
+WEBSOCKET GROUP CHAT
+===========================================
+
+24. Group Chat Server 1 (The One That Actually Remembers Stuff)
+WebSocket: ws://coms-3090-012.class.las.iastate.edu:8080/groupchat/1/{groupId}/{username}
+
+What it does: This is the fancy version that actually remembers your messages
+- Everything gets saved to the database, so you can come back later and see what you missed
+- When you join, you'll get the whole chat history dumped on you
+- Everyone gets notified when people join/leave
+
+How to connect:
+ws://coms-3090-012.class.las.iastate.edu:8080/groupchat/1/room123/john_doe
+
+Sending messages:
+- Normal message: Just type "Hello everyone!"
+- DM someone: Start with @ like "@jane_doe Hey, how are you?" (slide into those DMs)
+
+What happens:
+- onOpen: You join the chat and get welcomed + every message since the beginning of time
+- onMessage: Your message goes to everyone, or just one person if you @'d them
+- onClose: You leave and everyone gets told you bailed
+- onError: Something broke and it gets logged
+
+25. Group Chat Server 2 (The "I Have Short-Term Memory Loss" Version)
+WebSocket: ws://coms-3090-012.class.las.iastate.edu:8080/groupchat/2/{groupId}/{username}
+
+What it does: Basic chat that doesn't save anything
+- No database involved - everything's just in memory while the server's running
+- You miss the history if you weren't there when it happened
+- Still tells people when you join/leave though
+
+How to connect:
+ws://coms-3090-012.class.las.iastate.edu:8080/groupchat/2/temp_room/john_doe
+
+Sending messages:
+- Normal message: Just type "Hello everyone!"
+- DM someone: Put @ before their name like "@jane_doe Hey, how are you?"
+
+ALBUM OPERATIONS
+===========================================
+
+42. Create Album
+POST http://coms-3090-012.class.las.iastate.edu:8080/albums
+Content-Type: application/json
+
+{
+  "owner": "john_doe",
+  "name": "Vacation Photos"
+}
+
+43. Get All Albums
+GET http://coms-3090-012.class.las.iastate.edu:8080/albums
+
+44. Get Album by ID
+GET http://coms-3090-012.class.las.iastate.edu:8080/albums/1
+
+45. Get Albums by Owner
+GET http://coms-3090-012.class.las.iastate.edu:8080/albums/owner/john_doe
+
+46. Update Album
+PUT http://coms-3090-012.class.las.iastate.edu:8080/albums/1
+Content-Type: application/json
+
+{
+  "owner": "john_doe",
+  "name": "Updated Album Name"
+}
+
+47. Delete Album
+DELETE http://coms-3090-012.class.las.iastate.edu:8080/albums/1
+
+48. Add Post to Album (Legacy)
+POST http://coms-3090-012.class.las.iastate.edu:8080/albums/1/posts
+Content-Type: application/json
+
+{
+  "albumId": 1,
+  "postId": 5
+}
+
+49. Share Post to Album (New Method)
+POST http://coms-3090-012.class.las.iastate.edu:8080/albums/1/share/5
+
+50. Get All Posts in Album
+GET http://coms-3090-012.class.las.iastate.edu:8080/albums/1/posts
+
+51. Remove Post from Album
+DELETE http://coms-3090-012.class.las.iastate.edu:8080/albums/1/posts/5
+
+SAVED POST OPERATIONS
+===========================================
+
+52. Save Post
+POST http://coms-3090-012.class.las.iastate.edu:8080/saved
+Content-Type: application/json
+
+{
+  "user": {
+    "id": 1
+  },
+  "post": {
+    "id": 5
+  }
+}
+
+53. Get All Saved Posts
+GET http://coms-3090-012.class.las.iastate.edu:8080/saved
+
+54. Get Saved Post by ID
+GET http://coms-3090-012.class.las.iastate.edu:8080/saved/1
+
+55. Get All Posts Saved by User
+GET http://coms-3090-012.class.las.iastate.edu:8080/saved/user/1
+
+56. Get Users Who Saved a Post
+GET http://coms-3090-012.class.las.iastate.edu:8080/saved/post/5
+
+57. Delete Saved Post
+DELETE http://coms-3090-012.class.las.iastate.edu:8080/saved/1
+
+

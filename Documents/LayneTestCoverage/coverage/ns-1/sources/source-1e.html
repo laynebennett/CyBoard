@@ -1,0 +1,225 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CyTagsController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.cyboard.app</a>
+</div>
+
+<h1>Coverage Summary for Class: CyTagsController (coms309.cyboard.app)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CyTagsController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    16.7%
+  </span>
+  <span class="absValue">
+    (2/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    6.2%
+  </span>
+  <span class="absValue">
+    (1/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    7.9%
+  </span>
+  <span class="absValue">
+    (3/38)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.cyboard.app;
+&nbsp;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;import java.util.Set;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/api/tags&quot;)
+&nbsp;@CrossOrigin(origins = &quot;*&quot;, allowedHeaders = &quot;*&quot;)
+<b class="fc">&nbsp;public class CyTagsController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyTagsRepo tagRepo;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyPostRepo postRepo;
+&nbsp;
+&nbsp;    @GetMapping
+&nbsp;    public List&lt;CyTags&gt; getAllTags() {
+<b class="nc">&nbsp;        return tagRepo.findAll();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;CyTags&gt; getTagById(@PathVariable Long id) {
+<b class="nc">&nbsp;        return tagRepo.findById(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/name/{name}&quot;)
+&nbsp;    public ResponseEntity&lt;CyTags&gt; getTagByName(@PathVariable String name) {
+<b class="nc">&nbsp;        return tagRepo.findByName(name).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping
+&nbsp;    public ResponseEntity&lt;CyTags&gt; createTag(@RequestBody CyTags tag) {
+<b class="pc">&nbsp;        if (tagRepo.existsByName(tag.getName())) {</b>
+<b class="fc">&nbsp;            return ResponseEntity.status(HttpStatus.CONFLICT).build();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return ResponseEntity.status(HttpStatus.CREATED).body(tagRepo.save(tag));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PutMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;CyTags&gt; updateTag(@PathVariable Long id, @RequestBody CyTags updatedTag) {
+<b class="nc">&nbsp;        Optional&lt;CyTags&gt; tag = tagRepo.findById(id);</b>
+<b class="nc">&nbsp;        if (tag.isPresent()) {</b>
+<b class="nc">&nbsp;            tag.get().setName(updatedTag.getName());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(tagRepo.save(tag.get()));</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return ResponseEntity.notFound().build();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @DeleteMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; deleteTag(@PathVariable Long id) {
+<b class="nc">&nbsp;        if (tagRepo.existsById(id)) {</b>
+<b class="nc">&nbsp;            tagRepo.deleteById(id);</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NO_CONTENT).body(&quot;Tag deleted successfully&quot;);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return ResponseEntity.notFound().build();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/{tagId}/posts&quot;)
+&nbsp;    public ResponseEntity&lt;Set&lt;CyPost&gt;&gt; getPostsByTag(@PathVariable Long tagId) {
+<b class="nc">&nbsp;        return tagRepo.findById(tagId).map(tag -&gt; ResponseEntity.ok(tag.getPosts())).orElse(ResponseEntity.notFound().build());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/post/{postId}&quot;)
+&nbsp;    public ResponseEntity&lt;Set&lt;CyTags&gt;&gt; getTagsForPost(@PathVariable Long postId) {
+<b class="nc">&nbsp;        return postRepo.findById(postId).map(post -&gt; ResponseEntity.ok(post.getTags())).orElse(ResponseEntity.notFound().build());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping(&quot;/post/{postId}/tag/{tagId}&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; addTagToPost(@PathVariable Long postId, @PathVariable Long tagId) {
+<b class="nc">&nbsp;        Optional&lt;CyPost&gt; post = postRepo.findById(postId);</b>
+<b class="nc">&nbsp;        Optional&lt;CyTags&gt; tag = tagRepo.findById(tagId);</b>
+<b class="nc">&nbsp;        if (post.isPresent() &amp;&amp; tag.isPresent()) {</b>
+<b class="nc">&nbsp;            post.get().addTag(tag.get());</b>
+<b class="nc">&nbsp;            postRepo.save(post.get());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(&quot;Tag added to post successfully&quot;);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return ResponseEntity.notFound().build();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @DeleteMapping(&quot;/post/{postId}/tag/{tagId}&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; removeTagFromPost(@PathVariable Long postId, @PathVariable Long tagId) {
+<b class="nc">&nbsp;        Optional&lt;CyPost&gt; post = postRepo.findById(postId);</b>
+<b class="nc">&nbsp;        if (post.isPresent()) {</b>
+<b class="nc">&nbsp;            post.get().removeTag(tagId);</b>
+<b class="nc">&nbsp;            postRepo.save(post.get());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(&quot;Tag removed from post successfully&quot;);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return ResponseEntity.notFound().build();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping(&quot;/post/{postId}/tags&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; addMultipleTagsToPost(@PathVariable Long postId, @RequestBody List&lt;Long&gt; tagIds) {
+<b class="nc">&nbsp;        Optional&lt;CyPost&gt; post = postRepo.findById(postId);</b>
+<b class="nc">&nbsp;        if (post.isPresent()) {</b>
+<b class="nc">&nbsp;            for (Long tagId : tagIds) {</b>
+<b class="nc">&nbsp;                tagRepo.findById(tagId).ifPresent(tag -&gt; post.get().addTag(tag));</b>
+&nbsp;            }
+<b class="nc">&nbsp;            postRepo.save(post.get());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(&quot;Tags added to post successfully&quot;);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return ResponseEntity.notFound().build();</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-11 00:31</div>
+</div>
+</body>
+</html>

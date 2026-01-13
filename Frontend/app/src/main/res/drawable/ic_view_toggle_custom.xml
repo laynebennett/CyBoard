@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Hand-drawn grid icon with gaps and uneven spacing -->
+    <!-- Top row boxes - not perfectly aligned -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,4
+        L9.5,4
+        L9.5,9.2
+        L4,9.2
+        L4,4z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M10.2,4
+        L15.7,4
+        L15.7,9.2
+        L10.2,9.2
+        L10.2,4z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M16.5,4
+        L20,4
+        L20,9.2
+        L16.5,9.2
+        L16.5,4z" />
+    <!-- Middle row - slightly different sizes -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,10
+        L9.5,10
+        L9.5,15.2
+        L4,15.2
+        L4,10z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M10.2,10
+        L15.7,10
+        L15.7,15.2
+        L10.2,15.2
+        L10.2,10z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M16.5,10
+        L20,10
+        L20,15.2
+        L16.5,15.2
+        L16.5,10z" />
+    <!-- Bottom row - uneven spacing -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,16
+        L9.5,16
+        L9.5,20
+        L4,20
+        L4,16z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M10.2,16
+        L15.7,16
+        L15.7,20
+        L10.2,20
+        L10.2,16z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M16.5,16
+        L20,16
+        L20,20
+        L16.5,20
+        L16.5,16z" />
+</vector>
+

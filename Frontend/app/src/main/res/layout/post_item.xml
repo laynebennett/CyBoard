@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginBottom="12dp"
+    android:background="@color/card_bg"
+    android:elevation="3dp">
+
+    <!-- Top bar with edit/delete buttons (only for own posts) -->
+    <LinearLayout
+        android:id="@+id/post_actions_top"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="start|center_vertical"
+        android:layout_marginBottom="8dp"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/edit_button"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@android:color/transparent"
+            android:src="@android:drawable/ic_menu_edit"
+            app:tint="@color/text_secondary"
+            android:contentDescription="Edit post"
+            android:padding="4dp" />
+
+        <ImageButton
+            android:id="@+id/delete_button"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@android:color/transparent"
+            android:src="@android:drawable/ic_menu_delete"
+            app:tint="@color/accent_red"
+            android:contentDescription="Delete post"
+            android:padding="4dp"
+            android:layout_marginStart="8dp" />
+
+    </LinearLayout>
+
+    <!-- Post content -->
+    <TextView
+        android:id="@+id/post_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Post content here"
+        android:textSize="16dp"
+        android:textColor="@color/text_primary"
+        android:layout_marginBottom="12dp"
+        android:lineSpacingExtra="4dp">
+    </TextView>
+
+    <!-- Post image -->
+    <ImageView
+        android:id="@+id/post_image"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:layout_marginBottom="12dp"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        android:background="@color/light_gray">
+    </ImageView>
+
+    <!-- Post metadata -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="8dp">
+
+        <TextView
+            android:id="@+id/post_author"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="By: Author"
+            android:textSize="14dp"
+            android:textColor="@color/is_light_red"
+            android:textStyle="bold">
+        </TextView>
+
+        <TextView
+            android:id="@+id/post_timestamp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Timestamp"
+            android:textSize="12dp"
+            android:textColor="@color/text_secondary">
+        </TextView>
+
+    </LinearLayout>
+
+    <!-- Likes count (clickable to view who liked) -->
+    <TextView
+        android:id="@+id/post_likes"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Likes: 0"
+        android:textSize="14dp"
+        android:textColor="@color/accent_red"
+        android:layout_marginBottom="8dp"
+        android:textStyle="bold"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?android:attr/selectableItemBackground">
+    </TextView>
+
+    <!-- Tags Display -->
+    <LinearLayout
+        android:id="@+id/post_tags_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🏷️ "
+            android:textSize="12sp"
+            android:textColor="@color/text_secondary"
+            android:layout_marginEnd="4dp" />
+
+        <TextView
+            android:id="@+id/post_tags"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text=""
+            android:textSize="12sp"
+            android:textColor="@color/is_light_red"
+            android:textStyle="italic" />
+
+    </LinearLayout>
+
+    <!-- Action buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <Button
+            android:id="@+id/cyclone_like_button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:text="🌪️"
+            android:textSize="24sp"
+            android:textColor="@color/text_secondary"
+            android:background="@android:color/transparent"
+            android:contentDescription="Like post" />
+
+        <Button
+            android:id="@+id/comment_button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="💬"
+            android:textSize="20sp"
+            android:background="@android:color/transparent"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:contentDescription="Comment">
+        </Button>
+
+        <Button
+            android:id="@+id/saved_button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="🔖"
+            android:textSize="20sp"
+            android:background="@android:color/transparent"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:contentDescription="Save post">
+        </Button>
+
+        <Button
+            android:id="@+id/report_button"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="🚩"
+            android:textSize="20sp"
+            android:textColor="@color/accent_red"
+            android:background="@android:color/transparent"
+            android:layout_marginStart="4dp"
+            android:contentDescription="Report post" />
+
+    </LinearLayout>
+
+</LinearLayout>

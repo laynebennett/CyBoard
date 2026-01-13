@@ -1,0 +1,317 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CyMarketController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.cyboard.app</a>
+</div>
+
+<h1>Coverage Summary for Class: CyMarketController (coms309.cyboard.app)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CyMarketController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (10/20)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    86.4%
+  </span>
+  <span class="absValue">
+    (38/44)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">CyMarketController$MarketRequest</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (11/11)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (11/11)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (17/17)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (10/20)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    89.1%
+  </span>
+  <span class="absValue">
+    (49/55)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.cyboard.app;
+&nbsp;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/market&quot;)
+<b class="fc">&nbsp;public class CyMarketController {</b>
+&nbsp;
+<b class="fc">&nbsp;    private final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;</b>
+<b class="fc">&nbsp;    private final String failure = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyMarketRepo cyMarketRepo;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyPostRepo cyPostRepo;
+&nbsp;
+&nbsp;    // Expects JSON like: { &quot;postId&quot;: 1, &quot;address&quot;: &quot;123 Main&quot;, &quot;itemCondition&quot;: &quot;new&quot;, &quot;sold&quot;: false, &quot;price&quot;: 99.99 }
+&nbsp;    @PostMapping
+&nbsp;    public ResponseEntity&lt;?&gt; createCyMarket(@RequestBody MarketRequest request) {
+<b class="pc">&nbsp;        if (request == null || request.getPostId() == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;{\&quot;message\&quot;:\&quot;postId is required\&quot;}&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        //find the post from the postId
+<b class="fc">&nbsp;        CyPost cyPost = cyPostRepo.findById(request.getPostId()).orElse(null);</b>
+<b class="pc">&nbsp;        if (cyPost == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;{\&quot;message\&quot;:\&quot;Post not found\&quot;}&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        //check if post already has market info
+<b class="pc">&nbsp;        if (cyPost.getMarketInfo() != null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;{\&quot;message\&quot;:\&quot;Post already has market info\&quot;}&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        //create the market info on the post
+<b class="fc">&nbsp;        CyMarket cyMarket = new CyMarket();</b>
+<b class="fc">&nbsp;        cyMarket.setAddress(request.getAddress());</b>
+<b class="fc">&nbsp;        cyMarket.setItemCondition(request.getItemCondition());</b>
+<b class="fc">&nbsp;        cyMarket.setSold(request.isSold());</b>
+<b class="fc">&nbsp;        cyMarket.setPrice(request.getPrice());</b>
+&nbsp;
+&nbsp;        //set the bidirectional relationship
+<b class="fc">&nbsp;        cyMarket.setCyPost(cyPost);</b>
+<b class="fc">&nbsp;        cyPost.setMarketInfo(cyMarket);</b>
+&nbsp;
+&nbsp;        //save only the post
+<b class="fc">&nbsp;        cyPostRepo.save(cyPost);</b>
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(cyMarket);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    //get all
+&nbsp;    @GetMapping
+&nbsp;    public List&lt;CyMarket&gt; getAllCyMarkets() {
+<b class="fc">&nbsp;        return cyMarketRepo.findAll();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    //get by id
+&nbsp;    @GetMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;CyMarket&gt; getCyMarketById(@PathVariable Long id) {
+<b class="fc">&nbsp;        CyMarket market = cyMarketRepo.findById(id).orElse(null);</b>
+<b class="pc">&nbsp;        if (market == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.notFound().build();</b>
+&nbsp;        }
+<b class="fc">&nbsp;        return ResponseEntity.ok(market);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    //put by id
+&nbsp;    @PutMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; updateMarket(@PathVariable Long id, @RequestBody CyMarket cyMarket) {
+<b class="fc">&nbsp;        CyMarket tempMarket = cyMarketRepo.findById(id).orElse(null);</b>
+&nbsp;
+<b class="pc">&nbsp;        if (tempMarket == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.notFound().build();</b>
+&nbsp;        }
+&nbsp;
+<b class="pc">&nbsp;        if (cyMarket.getAddress() != null) {</b>
+<b class="fc">&nbsp;            tempMarket.setAddress(cyMarket.getAddress());</b>
+&nbsp;        }
+&nbsp;
+<b class="pc">&nbsp;        if (cyMarket.getItemCondition() != null) {</b>
+<b class="fc">&nbsp;            tempMarket.setItemCondition(cyMarket.getItemCondition());</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        tempMarket.setSold(cyMarket.isSold());</b>
+<b class="fc">&nbsp;        tempMarket.setPrice(cyMarket.getPrice());</b>
+&nbsp;
+<b class="fc">&nbsp;        cyMarketRepo.save(tempMarket);</b>
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(success);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    //delete by id
+&nbsp;    @DeleteMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; deleteCyMarketById(@PathVariable Long id) {
+<b class="fc">&nbsp;        CyMarket tempMarket = cyMarketRepo.findById(id).orElse(null);</b>
+&nbsp;
+<b class="pc">&nbsp;        if (tempMarket == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.notFound().build();</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        CyPost tempPost = tempMarket.getCyPost();</b>
+<b class="pc">&nbsp;        if (tempPost != null) {</b>
+<b class="fc">&nbsp;            tempPost.setMarketInfo(null);</b>
+<b class="fc">&nbsp;            cyPostRepo.save(tempPost);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        cyMarketRepo.deleteById(id);</b>
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok().build();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Helper class for request body
+<b class="fc">&nbsp;    public static class MarketRequest {</b>
+&nbsp;        private Long postId;
+&nbsp;        private String address;
+&nbsp;        private String itemCondition;
+&nbsp;        private boolean sold;
+&nbsp;        private double price;
+&nbsp;
+&nbsp;        // Getters and setters
+&nbsp;        public Long getPostId() {
+<b class="fc">&nbsp;            return postId;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public void setPostId(Long postId) {
+<b class="fc">&nbsp;            this.postId = postId;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public String getAddress() {
+<b class="fc">&nbsp;            return address;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public void setAddress(String address) {
+<b class="fc">&nbsp;            this.address = address;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public String getItemCondition() {
+<b class="fc">&nbsp;            return itemCondition;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public void setItemCondition(String itemCondition) {
+<b class="fc">&nbsp;            this.itemCondition = itemCondition;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public boolean isSold() {
+<b class="fc">&nbsp;            return sold;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public void setSold(boolean sold) {
+<b class="fc">&nbsp;            this.sold = sold;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public double getPrice() {
+<b class="fc">&nbsp;            return price;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public void setPrice(double price) {
+<b class="fc">&nbsp;            this.price = price;</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-11 00:31</div>
+</div>
+</body>
+</html>

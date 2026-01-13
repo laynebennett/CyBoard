@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/homework_chat_toggle_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="false"
+    android:focusable="false">
+
+    <Button
+        android:id="@+id/homework_chat_toggle_button"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_gravity="end|bottom"
+        android:layout_margin="20dp"
+        android:text="🤖"
+        android:textSize="24sp"
+        android:background="@drawable/menu_button_background"
+        android:elevation="8dp"
+        android:contentDescription="Homework Chat AI Assistant" />
+
+</FrameLayout>
+
+
+
+
+
+
+
+

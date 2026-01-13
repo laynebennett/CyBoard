@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/dark_bg"
+    android:padding="16dp">
+
+    <!-- Top bar with back button -->
+    <LinearLayout
+        android:id="@+id/admin_user_top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <Button
+            android:id="@+id/admin_user_back_button"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="Back"
+            android:textSize="14sp"
+            android:textColor="@color/is_red"
+            android:background="@drawable/button_outline_style" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+    </LinearLayout>
+
+    <!-- Title and subtitle -->
+    <TextView
+        android:id="@+id/admin_user_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Manage Users"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="@color/is_red"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="4dp" />
+
+    <TextView
+        android:id="@+id/admin_user_subtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Search by username to edit users."
+        android:textSize="14sp"
+        android:textColor="@color/text_secondary"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Username input -->
+    <TextView
+        android:id="@+id/admin_user_search_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Username"
+        android:textSize="14sp"
+        android:textColor="@color/text_primary"
+        android:layout_marginBottom="4dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
+
+        <EditText
+            android:id="@+id/admin_user_search_input"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:hint="Enter username"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
+            android:background="@drawable/edit_text_style"
+            android:padding="12dp"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/admin_user_search_button"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:text="Find User"
+            android:textSize="14sp"
+            android:textColor="@color/white"
+            android:background="@drawable/button_red_style" />
+    </LinearLayout>
+
+    <!-- Status / error message -->
+    <TextView
+        android:id="@+id/admin_user_status_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textSize="14sp"
+        android:textColor="@color/text_secondary"
+        android:layout_marginBottom="12dp"
+        android:visibility="gone" />
+
+    <!-- User details + actions -->
+    <LinearLayout
+        android:id="@+id/admin_user_details_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp"
+        android:background="@color/card_bg"
+        android:elevation="3dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/admin_user_username"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="username_here"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:id="@+id/admin_user_id"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ID: "
+            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
+            android:layout_marginBottom="2dp" />
+
+        <TextView
+            android:id="@+id/admin_user_role"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Role: "
+            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:id="@+id/admin_user_actions_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Actions"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"
+            android:layout_marginBottom="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <Button
+                android:id="@+id/admin_delete_user_button"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="Delete User"
+                android:textSize="14sp"
+                android:textColor="@color/accent_red"
+                android:background="@drawable/button_outline_style"
+                android:layout_marginBottom="8dp" />
+
+            <Button
+                android:id="@+id/admin_edit_username_button"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="Edit Username"
+                android:textSize="14sp"
+                android:textColor="@color/is_red"
+                android:background="@drawable/button_outline_style"
+                android:layout_marginBottom="8dp" />
+
+            <Button
+                android:id="@+id/admin_user_make_admin_button"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="Make Admin"
+                android:textSize="14sp"
+                android:textColor="@color/is_red"
+                android:background="@drawable/button_outline_style" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>

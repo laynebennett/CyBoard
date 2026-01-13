@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    
+    <!-- Iowa State Cyboard Theme Colors -->
+    <color name="is_red">#FFCC0000</color>
+    <color name="is_dark_red">#FF990000</color>
+    <color name="is_light_red">#FFFF6666</color>
+    
+    <!-- Dark Theme Colors -->
+    <color name="dark_bg">#FF1A1A1A</color>
+    <color name="card_bg">#FF2D2D2D</color>
+    <color name="text_primary">#FFFFFFFF</color>
+    <color name="text_secondary">#FFCCCCCC</color>
+    <color name="accent_red">#FFFF4444</color>
+    <color name="light_gray">#FFCCCCCC</color>
+    
+    <!-- Light Theme Colors -->
+    <color name="light_bg">#FFF5F5F5</color>
+    <color name="light_card_bg">#F5FFFFFF</color>
+    <color name="light_text_primary">#FF1A1A1A</color>
+    <color name="light_text_secondary">#FF333333</color>
+</resources>

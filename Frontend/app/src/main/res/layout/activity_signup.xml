@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:context=".SignupActivity"
+    android:layout_height="match_parent"
+    android:layout_width="match_parent"
+    android:background="@color/dark_bg"
+    android:fitsSystemWindows="true">
+
+<androidx.appcompat.widget.LinearLayoutCompat
+    android:layout_height="wrap_content"
+    android:layout_width="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <!-- Header -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Cyboard"
+        android:layout_gravity="center"
+        android:layout_marginTop="40dp"
+        android:layout_marginBottom="10dp"
+        android:textSize="36dp"
+        android:textColor="@color/is_red"
+        android:textStyle="bold">
+    </TextView>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Create Your Account"
+        android:layout_gravity="center"
+        android:layout_marginBottom="40dp"
+        android:textSize="20dp"
+        android:textColor="@color/text_primary">
+    </TextView>
+
+    <!-- Username Field -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Username"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="8dp"
+        android:textSize="16dp"
+        android:textColor="@color/text_primary"
+        android:textStyle="bold">
+    </TextView>
+
+    <EditText
+        android:id="@+id/signup_username_edt"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:hint="Enter your username"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_secondary"
+        android:background="@drawable/edit_text_style"
+        android:padding="16dp"
+        android:textSize="16dp">
+    </EditText>
+
+    <!-- Password Field -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Password"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="8dp"
+        android:textSize="16dp"
+        android:textColor="@color/text_primary"
+        android:textStyle="bold">
+    </TextView>
+
+    <EditText
+        android:id="@+id/signup_password_edt"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:inputType="textPassword"
+        android:hint="Enter your password"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_secondary"
+        android:background="@drawable/edit_text_style"
+        android:padding="16dp"
+        android:textSize="16dp">
+    </EditText>
+
+    <!-- Email Field -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Email"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="8dp"
+        android:textSize="16dp"
+        android:textColor="@color/text_primary"
+        android:textStyle="bold">
+    </TextView>
+
+    <EditText
+        android:id="@+id/signup_email_edt"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:inputType="textEmailAddress"
+        android:hint="Enter your email"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_secondary"
+        android:background="@drawable/edit_text_style"
+        android:padding="16dp"
+        android:textSize="16dp">
+    </EditText>
+
+    <!-- Confirm Password Field -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Confirm Password"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="8dp"
+        android:textSize="16dp"
+        android:textColor="@color/text_primary"
+        android:textStyle="bold">
+    </TextView>
+
+    <EditText
+        android:id="@+id/signup_confirm_edt"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:inputType="textPassword"
+        android:hint="Confirm your password"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_secondary"
+        android:background="@drawable/edit_text_style"
+        android:padding="16dp"
+        android:textSize="16dp">
+    </EditText>
+
+    <!-- Action Buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="40dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/signup_login_btn"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:text="Login"
+            android:textSize="16sp"
+            android:textColor="@color/is_red"
+            android:background="@drawable/button_outline_style"
+            android:elevation="2dp">
+        </Button>
+
+        <Button
+            android:id="@+id/signup_signup_btn"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="Sign Up"
+            android:textSize="16sp"
+            android:textColor="@color/white"
+            android:background="@drawable/button_red_style"
+            android:elevation="4dp">
+        </Button>
+
+    </LinearLayout>
+
+</androidx.appcompat.widget.LinearLayoutCompat>
+
+</ScrollView>

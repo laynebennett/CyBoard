@@ -1,0 +1,179 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CyTagMetadata</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.cyboard.app</a>
+</div>
+
+<h1>Coverage Summary for Class: CyTagMetadata (coms309.cyboard.app)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CyTagMetadata</td>
+<td class="coverageStat">
+  <span class="percent">
+    5.9%
+  </span>
+  <span class="absValue">
+    (1/17)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (3/21)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">CyTagMetadata$HibernateInstantiator$18XDmT2u</td>
+  </tr>
+  <tr>
+    <td class="name">CyTagMetadata$HibernateProxy$dsnY0TIw</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    5.9%
+  </span>
+  <span class="absValue">
+    (1/17)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (3/21)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.cyboard.app;
+&nbsp;
+&nbsp;import com.fasterxml.jackson.annotation.JsonIgnore;
+&nbsp;import jakarta.persistence.*;
+&nbsp;import java.time.LocalDateTime;
+&nbsp;
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;tag_metadata&quot;)
+&nbsp;public class CyTagMetadata {
+&nbsp;
+&nbsp;    @Id
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    @OneToOne(cascade = CascadeType.ALL)
+&nbsp;    @MapsId
+&nbsp;    @JsonIgnore
+&nbsp;    private CyTags tag;
+&nbsp;
+<b class="fc">&nbsp;    private Long usageCount = 0L;</b>
+&nbsp;    private LocalDateTime createdAt;
+&nbsp;    private LocalDateTime lastUsedAt;
+<b class="fc">&nbsp;    private Boolean isTrending = false;</b>
+&nbsp;    private String category;
+&nbsp;
+<b class="fc">&nbsp;    public CyTagMetadata() {}</b>
+&nbsp;
+<b class="nc">&nbsp;    public CyTagMetadata(CyTags tag) {</b>
+<b class="nc">&nbsp;        this.tag = tag;</b>
+<b class="nc">&nbsp;        this.createdAt = LocalDateTime.now();</b>
+&nbsp;    }
+&nbsp;
+<b class="nc">&nbsp;    public Long getId() { return id; }</b>
+<b class="nc">&nbsp;    public void setId(Long id) { this.id = id; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public CyTags getTag() { return tag; }</b>
+<b class="nc">&nbsp;    public void setTag(CyTags tag) { this.tag = tag; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public Long getUsageCount() { return usageCount; }</b>
+<b class="nc">&nbsp;    public void setUsageCount(Long usageCount) { this.usageCount = usageCount; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public LocalDateTime getCreatedAt() { return createdAt; }</b>
+<b class="nc">&nbsp;    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public LocalDateTime getLastUsedAt() { return lastUsedAt; }</b>
+<b class="nc">&nbsp;    public void setLastUsedAt(LocalDateTime lastUsedAt) { this.lastUsedAt = lastUsedAt; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public Boolean getIsTrending() { return isTrending; }</b>
+<b class="nc">&nbsp;    public void setIsTrending(Boolean isTrending) { this.isTrending = isTrending; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public String getCategory() { return category; }</b>
+<b class="nc">&nbsp;    public void setCategory(String category) { this.category = category; }</b>
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public String toString() {
+<b class="nc">&nbsp;        return &quot;CyTagMetadata{&quot; +</b>
+&nbsp;                &quot;id=&quot; + id +
+&nbsp;                &quot;, usageCount=&quot; + usageCount +
+&nbsp;                &quot;, isTrending=&quot; + isTrending +
+&nbsp;                &quot;, category=&#39;&quot; + category + &#39;\&#39;&#39; +
+&nbsp;                &#39;}&#39;;
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-11 00:31</div>
+</div>
+</body>
+</html>

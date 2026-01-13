@@ -1,0 +1,385 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CySharedAlbumController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.cyboard.app</a>
+</div>
+
+<h1>Coverage Summary for Class: CySharedAlbumController (coms309.cyboard.app)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CySharedAlbumController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    6.7%
+  </span>
+  <span class="absValue">
+    (1/15)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/42)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0.9%
+  </span>
+  <span class="absValue">
+    (1/108)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.cyboard.app;
+&nbsp;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Map;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/shared-albums&quot;)
+&nbsp;@CrossOrigin(origins = &quot;*&quot;, allowedHeaders = &quot;*&quot;)
+<b class="fc">&nbsp;public class CySharedAlbumController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CySharedAlbumRepo albumRepo;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CySharedAlbumPostRepo albumPostRepo;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyUserRepo userRepo;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyPostRepo postRepo;
+&nbsp;
+&nbsp;    // POST - Create album by ID
+&nbsp;    @PostMapping
+&nbsp;    public ResponseEntity&lt;?&gt; createAlbum(@RequestBody CySharedAlbum album) {
+&nbsp;        try {
+<b class="nc">&nbsp;            if (album.getOwner() == null || album.getOwner().getId() == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(&quot;message&quot;, &quot;Owner ID required&quot;));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            CyUser owner = userRepo.findById(album.getOwner().getId()).orElse(null);</b>
+<b class="nc">&nbsp;            if (owner == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(404).body(Map.of(&quot;message&quot;, &quot;User not found&quot;));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            album.setOwner(owner);</b>
+<b class="nc">&nbsp;            CySharedAlbum savedAlbum = albumRepo.save(album);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(savedAlbum);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(Map.of(&quot;message&quot;, &quot;Error creating album: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // POST - Create album by username
+&nbsp;    @PostMapping(&quot;/username/{username}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; createAlbumByUsername(@PathVariable String username, @RequestBody CySharedAlbum album) {
+&nbsp;        try {
+<b class="nc">&nbsp;            CyUser owner = userRepo.getCyUserByUsername(username);</b>
+<b class="nc">&nbsp;            if (owner == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(404).body(Map.of(&quot;message&quot;, &quot;User not found&quot;));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            album.setOwner(owner);</b>
+<b class="nc">&nbsp;            CySharedAlbum savedAlbum = albumRepo.save(album);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(savedAlbum);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(Map.of(&quot;message&quot;, &quot;Error creating album: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // GET - Get all albums
+&nbsp;    @GetMapping
+&nbsp;    public ResponseEntity&lt;?&gt; getAllAlbums() {
+&nbsp;        try {
+<b class="nc">&nbsp;            List&lt;CySharedAlbum&gt; albums = albumRepo.findAll();</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(albums);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(Map.of(&quot;message&quot;, &quot;Error fetching albums&quot;));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // GET - Get album by ID
+&nbsp;    @GetMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getAlbumById(@PathVariable Long id) {
+&nbsp;        try {
+<b class="nc">&nbsp;            return albumRepo.findById(id)</b>
+<b class="nc">&nbsp;                    .map(ResponseEntity::ok)</b>
+<b class="nc">&nbsp;                    .orElse(ResponseEntity.notFound().build());</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(Map.of(&quot;message&quot;, &quot;Error fetching album&quot;));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // GET - Get albums by owner ID
+&nbsp;    @GetMapping(&quot;/owner/{ownerId}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getAlbumsByOwner(@PathVariable Long ownerId) {
+&nbsp;        try {
+<b class="nc">&nbsp;            if (!userRepo.existsById(ownerId)) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(404).body(Map.of(&quot;message&quot;, &quot;User not found&quot;));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            List&lt;CySharedAlbum&gt; albums = albumRepo.findByOwner_Id(ownerId);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(albums);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(Map.of(&quot;message&quot;, &quot;Error fetching albums&quot;));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // GET - Get albums by username
+&nbsp;    @GetMapping(&quot;/user/{username}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getAlbumsByUsername(@PathVariable String username) {
+&nbsp;        try {
+<b class="nc">&nbsp;            CyUser user = userRepo.getCyUserByUsername(username);</b>
+<b class="nc">&nbsp;            if (user == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(404).body(Map.of(&quot;message&quot;, &quot;User not found&quot;));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            List&lt;CySharedAlbum&gt; albums = albumRepo.findByOwner_Id(user.getId());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(albums);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(Map.of(&quot;message&quot;, &quot;Error fetching albums&quot;));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // PUT - Update album
+&nbsp;    @PutMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; updateAlbum(@PathVariable Long id, @RequestBody CySharedAlbum albumDetails) {
+&nbsp;        try {
+<b class="nc">&nbsp;            return albumRepo.findById(id)</b>
+<b class="nc">&nbsp;                    .map(album -&gt; {</b>
+<b class="nc">&nbsp;                        if (albumDetails.getName() != null &amp;&amp; !albumDetails.getName().isEmpty()) {</b>
+<b class="nc">&nbsp;                            album.setName(albumDetails.getName());</b>
+&nbsp;                        }
+<b class="nc">&nbsp;                        CySharedAlbum updated = albumRepo.save(album);</b>
+<b class="nc">&nbsp;                        return ResponseEntity.ok(updated);</b>
+&nbsp;                    })
+<b class="nc">&nbsp;                    .orElse(ResponseEntity.notFound().build());</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(Map.of(&quot;message&quot;, &quot;Error updating album&quot;));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // DELETE - Delete album
+&nbsp;    @DeleteMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; deleteAlbum(@PathVariable Long id) {
+&nbsp;        try {
+<b class="nc">&nbsp;            if (!albumRepo.existsById(id)) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.notFound().build();</b>
+&nbsp;            }
+&nbsp;
+&nbsp;            // Delete all album-post links
+<b class="nc">&nbsp;            List&lt;CySharedAlbumPost&gt; posts = albumPostRepo.findByAlbum_Id(id);</b>
+<b class="nc">&nbsp;            albumPostRepo.deleteAll(posts);</b>
+&nbsp;
+&nbsp;            // Delete album
+<b class="nc">&nbsp;            albumRepo.deleteById(id);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(Map.of(&quot;message&quot;, &quot;Album deleted successfully&quot;));</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(Map.of(&quot;message&quot;, &quot;Error deleting album&quot;));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // GET - Get posts in album
+&nbsp;    @GetMapping(&quot;/{albumId}/posts&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getAlbumPosts(@PathVariable Long albumId) {
+&nbsp;        try {
+<b class="nc">&nbsp;            if (!albumRepo.existsById(albumId)) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.notFound().build();</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            List&lt;CySharedAlbumPost&gt; albumPosts = albumPostRepo.findByAlbum_Id(albumId);</b>
+<b class="nc">&nbsp;            List&lt;CyPost&gt; posts = albumPosts.stream()</b>
+<b class="nc">&nbsp;                    .map(CySharedAlbumPost::getPost)</b>
+<b class="nc">&nbsp;                    .filter(post -&gt; post != null)</b>
+<b class="nc">&nbsp;                    .collect(Collectors.toList());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(posts);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(Map.of(&quot;message&quot;, &quot;Error fetching posts&quot;));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // POST - Add post to album
+&nbsp;    @PostMapping(&quot;/{albumId}/posts/{postId}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; addPostToAlbum(@PathVariable Long albumId, @PathVariable Long postId) {
+&nbsp;        try {
+<b class="nc">&nbsp;            CySharedAlbum album = albumRepo.findById(albumId).orElse(null);</b>
+<b class="nc">&nbsp;            if (album == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(404).body(Map.of(&quot;message&quot;, &quot;Album not found&quot;));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            CyPost post = postRepo.findById(postId).orElse(null);</b>
+<b class="nc">&nbsp;            if (post == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(404).body(Map.of(&quot;message&quot;, &quot;Post not found&quot;));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            CySharedAlbumPost albumPost = new CySharedAlbumPost();</b>
+<b class="nc">&nbsp;            albumPost.setAlbum(album);</b>
+<b class="nc">&nbsp;            albumPost.setPost(post);</b>
+<b class="nc">&nbsp;            albumPostRepo.save(albumPost);</b>
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(Map.of(&quot;message&quot;, &quot;Post added to album&quot;));</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(Map.of(&quot;message&quot;, &quot;Error adding post to album&quot;));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // DELETE - Remove post from album
+&nbsp;    @DeleteMapping(&quot;/{albumId}/posts/{postId}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; removePostFromAlbum(@PathVariable Long albumId, @PathVariable Long postId) {
+&nbsp;        try {
+<b class="nc">&nbsp;            List&lt;CySharedAlbumPost&gt; posts = albumPostRepo.findByAlbum_Id(albumId);</b>
+<b class="nc">&nbsp;            for (CySharedAlbumPost albumPost : posts) {</b>
+<b class="nc">&nbsp;                if (albumPost.getPost() != null &amp;&amp; albumPost.getPost().getId().equals(postId)) {</b>
+<b class="nc">&nbsp;                    albumPostRepo.delete(albumPost);</b>
+<b class="nc">&nbsp;                    return ResponseEntity.ok(Map.of(&quot;message&quot;, &quot;Post removed from album&quot;));</b>
+&nbsp;                }
+&nbsp;            }
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(Map.of(&quot;message&quot;, &quot;Post not found in album&quot;));</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(Map.of(&quot;message&quot;, &quot;Error removing post from album&quot;));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // GET - Get album settings
+&nbsp;    @GetMapping(&quot;/{albumId}/settings&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getAlbumSettings(@PathVariable Long albumId) {
+&nbsp;        try {
+<b class="nc">&nbsp;            if (!albumRepo.existsById(albumId)) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.notFound().build();</b>
+&nbsp;            }
+<b class="nc">&nbsp;            CySharedAlbum album = albumRepo.findById(albumId).orElse(null);</b>
+<b class="nc">&nbsp;            if (album != null &amp;&amp; album.getSettings() != null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.ok(album.getSettings());</b>
+&nbsp;            }
+<b class="nc">&nbsp;            return ResponseEntity.notFound().build();</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(Map.of(&quot;message&quot;, &quot;Error fetching settings&quot;));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // PUT - Update album settings
+&nbsp;    @PutMapping(&quot;/{albumId}/settings&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; updateAlbumSettings(@PathVariable Long albumId, @RequestBody CyAlbumSettings settings) {
+&nbsp;        try {
+<b class="nc">&nbsp;            if (!albumRepo.existsById(albumId)) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.notFound().build();</b>
+&nbsp;            }
+<b class="nc">&nbsp;            CySharedAlbum album = albumRepo.findById(albumId).orElse(null);</b>
+<b class="nc">&nbsp;            if (album != null) {</b>
+<b class="nc">&nbsp;                settings.setAlbum(album);</b>
+<b class="nc">&nbsp;                album.setSettings(settings);</b>
+<b class="nc">&nbsp;                albumRepo.save(album);</b>
+<b class="nc">&nbsp;                return ResponseEntity.ok(settings);</b>
+&nbsp;            }
+<b class="nc">&nbsp;            return ResponseEntity.notFound().build();</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(Map.of(&quot;message&quot;, &quot;Error updating settings&quot;));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-11 00:31</div>
+</div>
+</body>
+</html>

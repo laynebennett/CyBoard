@@ -1,0 +1,582 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CyAlbumShareWebSocket</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.cyboard.app</a>
+</div>
+
+<h1>Coverage Summary for Class: CyAlbumShareWebSocket (coms309.cyboard.app)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CyAlbumShareWebSocket</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    12.5%
+  </span>
+  <span class="absValue">
+    (2/16)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/82)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    2.2%
+  </span>
+  <span class="absValue">
+    (4/183)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.cyboard.app;
+&nbsp;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.stereotype.Component;
+&nbsp;import org.springframework.web.socket.TextMessage;
+&nbsp;import org.springframework.web.socket.WebSocketSession;
+&nbsp;import org.springframework.web.socket.handler.TextWebSocketHandler;
+&nbsp;import com.fasterxml.jackson.databind.ObjectMapper;
+&nbsp;import java.io.IOException;
+&nbsp;import java.util.*;
+&nbsp;import java.util.concurrent.ConcurrentHashMap;
+&nbsp;import java.util.concurrent.CopyOnWriteArraySet;
+&nbsp;
+&nbsp;@Component
+<b class="fc">&nbsp;public class CyAlbumShareWebSocket extends TextWebSocketHandler {</b>
+&nbsp;
+<b class="fc">&nbsp;    private static Set&lt;WebSocketSession&gt; sessions = new CopyOnWriteArraySet&lt;&gt;();</b>
+<b class="fc">&nbsp;    private static Map&lt;String, WebSocketSession&gt; userSessions = new ConcurrentHashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CySharedAlbumRepo albumRepo;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CySharedAlbumPostRepo albumPostRepo;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyPostRepo postRepo;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyUserRepo userRepo;
+&nbsp;
+<b class="fc">&nbsp;    private ObjectMapper objectMapper = new ObjectMapper();</b>
+&nbsp;    private static final String BASE_URL = &quot;http://coms-3090-012.class.las.iastate.edu:8080&quot;;
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void afterConnectionEstablished(WebSocketSession session) throws Exception {
+<b class="nc">&nbsp;        sessions.add(session);</b>
+<b class="nc">&nbsp;        String username = extractUsername(session);</b>
+<b class="nc">&nbsp;        if (username != null) {</b>
+<b class="nc">&nbsp;            userSessions.put(username, session);</b>
+&nbsp;
+<b class="nc">&nbsp;            String welcome = &quot;Connected as: &quot; + username + &quot;\n&quot; +</b>
+&nbsp;                    &quot;Available commands:\n&quot; +
+&nbsp;                    &quot;  create album {name}\n&quot; +
+&nbsp;                    &quot;  list albums\n&quot; +
+&nbsp;                    &quot;  get album {albumId}\n&quot; +
+&nbsp;                    &quot;  add post {postId} to album {albumId}\n&quot; +
+&nbsp;                    &quot;  delete post {postId} from album {albumId}\n&quot; +
+&nbsp;                    &quot;  delete album {albumId}\n&quot; +
+&nbsp;                    &quot;  share album {albumId} to {username}\n&quot; +
+&nbsp;                    &quot;  share post {postId} to album {albumId} with {username}\n&quot; +
+&nbsp;                    &quot;  help&quot;;
+&nbsp;
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(welcome));</b>
+<b class="nc">&nbsp;            System.out.println(&quot;User connected: &quot; + username);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
+<b class="nc">&nbsp;        String payload = message.getPayload().trim();</b>
+<b class="nc">&nbsp;        String username = extractUsername(session);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (payload.equalsIgnoreCase(&quot;help&quot;)) {</b>
+<b class="nc">&nbsp;            sendHelp(session);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        else if (payload.toLowerCase().startsWith(&quot;create album&quot;)) {</b>
+<b class="nc">&nbsp;            handleCreateAlbum(payload, session, username);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        else if (payload.equalsIgnoreCase(&quot;list albums&quot;)) {</b>
+<b class="nc">&nbsp;            listAlbums(session, username);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        else if (payload.toLowerCase().startsWith(&quot;get album&quot;)) {</b>
+<b class="nc">&nbsp;            handleGetAlbum(payload, session);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        else if (payload.toLowerCase().startsWith(&quot;add post&quot;)) {</b>
+<b class="nc">&nbsp;            handleAddPostToAlbum(payload, session, username);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        else if (payload.toLowerCase().startsWith(&quot;delete post&quot;)) {</b>
+<b class="nc">&nbsp;            handleDeletePostFromAlbum(payload, session, username);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        else if (payload.toLowerCase().startsWith(&quot;delete album&quot;)) {</b>
+<b class="nc">&nbsp;            handleDeleteAlbum(payload, session, username);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        else if (payload.toLowerCase().startsWith(&quot;share album&quot;)) {</b>
+<b class="nc">&nbsp;            handleShareAlbum(payload, session, username);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        else if (payload.toLowerCase().startsWith(&quot;share post&quot;)) {</b>
+<b class="nc">&nbsp;            handleSharePost(payload, session, username);</b>
+&nbsp;        }
+&nbsp;        else {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Unknown command. Type &#39;help&#39; for available commands.&quot;));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void handleCreateAlbum(String command, WebSocketSession session, String username) throws IOException {
+&nbsp;        try {
+<b class="nc">&nbsp;            String albumName = command.replace(&quot;create album&quot;, &quot;&quot;).trim();</b>
+&nbsp;
+<b class="nc">&nbsp;            if (albumName.isEmpty()) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Format: create album {name}\nExample: create album My Photos&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            CyUser user = userRepo.getCyUserByUsername(username);</b>
+<b class="nc">&nbsp;            if (user == null) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;User not found&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            CySharedAlbum album = new CySharedAlbum();</b>
+<b class="nc">&nbsp;            album.setName(albumName);</b>
+<b class="nc">&nbsp;            album.setOwner(user);</b>
+&nbsp;
+<b class="nc">&nbsp;            CySharedAlbum savedAlbum = albumRepo.save(album);</b>
+&nbsp;
+<b class="nc">&nbsp;            String response = String.format(</b>
+&nbsp;                    &quot;Album created successfully!\n&quot; +
+&nbsp;                            &quot;Album ID: %d\n&quot; +
+&nbsp;                            &quot;Album Name: %s\n&quot; +
+&nbsp;                            &quot;Owner: %s&quot;,
+<b class="nc">&nbsp;                    savedAlbum.getId(), savedAlbum.getName(), username</b>
+&nbsp;            );
+&nbsp;
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(response));</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Error creating album: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void handleAddPostToAlbum(String command, WebSocketSession session, String username) throws IOException {
+&nbsp;        try {
+<b class="nc">&nbsp;            String[] parts = command.split(&quot; to album &quot;);</b>
+<b class="nc">&nbsp;            if (parts.length != 2) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Format: add post {postId} to album {albumId}\nExample: add post 69 to album 1&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            Long postId = Long.valueOf(parts[0].replace(&quot;add post&quot;, &quot;&quot;).trim());</b>
+<b class="nc">&nbsp;            Long albumId = Long.valueOf(parts[1].trim());</b>
+&nbsp;
+<b class="nc">&nbsp;            Optional&lt;CySharedAlbum&gt; album = albumRepo.findById(albumId);</b>
+<b class="nc">&nbsp;            Optional&lt;CyPost&gt; post = postRepo.findById(postId);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (!album.isPresent()) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Album &quot; + albumId + &quot; not found&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+<b class="nc">&nbsp;            if (!post.isPresent()) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Post &quot; + postId + &quot; not found&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (!album.get().getOwner().getUsername().equals(username)) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;You can only add posts to your own albums&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+&nbsp;            // FIXED: Use Album_Id instead of AlbumId
+<b class="nc">&nbsp;            List&lt;CySharedAlbumPost&gt; existing = albumPostRepo.findByAlbum_Id(albumId);</b>
+<b class="nc">&nbsp;            for (CySharedAlbumPost ap : existing) {</b>
+<b class="nc">&nbsp;                if (ap.getPost().getId().equals(postId)) {</b>
+<b class="nc">&nbsp;                    session.sendMessage(new TextMessage(&quot;Post &quot; + postId + &quot; is already in album &quot; + albumId));</b>
+&nbsp;                    return;
+&nbsp;                }
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            CySharedAlbumPost albumPost = new CySharedAlbumPost();</b>
+<b class="nc">&nbsp;            albumPost.setAlbum(album.get());</b>
+<b class="nc">&nbsp;            albumPost.setPost(post.get());</b>
+<b class="nc">&nbsp;            albumPostRepo.save(albumPost);</b>
+&nbsp;
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Post &quot; + postId + &quot; added to album &quot; + albumId));</b>
+&nbsp;
+&nbsp;        } catch (NumberFormatException e) {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Format: add post {postId} to album {albumId}\nExample: add post 69 to album 1&quot;));</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Error adding post: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void handleDeletePostFromAlbum(String command, WebSocketSession session, String username) throws IOException {
+&nbsp;        try {
+<b class="nc">&nbsp;            String[] parts = command.split(&quot; from album &quot;);</b>
+<b class="nc">&nbsp;            if (parts.length != 2) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Format: delete post {postId} from album {albumId}\nExample: delete post 69 from album 1&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            Long postId = Long.valueOf(parts[0].replace(&quot;delete post&quot;, &quot;&quot;).trim());</b>
+<b class="nc">&nbsp;            Long albumId = Long.valueOf(parts[1].trim());</b>
+&nbsp;
+<b class="nc">&nbsp;            Optional&lt;CySharedAlbum&gt; album = albumRepo.findById(albumId);</b>
+<b class="nc">&nbsp;            if (!album.isPresent()) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Album &quot; + albumId + &quot; not found&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (!album.get().getOwner().getUsername().equals(username)) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;You can only delete posts from your own albums&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+&nbsp;            // FIXED: Use Album_Id instead of AlbumId
+<b class="nc">&nbsp;            List&lt;CySharedAlbumPost&gt; albumPosts = albumPostRepo.findByAlbum_Id(albumId);</b>
+<b class="nc">&nbsp;            boolean found = false;</b>
+<b class="nc">&nbsp;            for (CySharedAlbumPost ap : albumPosts) {</b>
+<b class="nc">&nbsp;                if (ap.getPost().getId().equals(postId)) {</b>
+<b class="nc">&nbsp;                    albumPostRepo.delete(ap);</b>
+<b class="nc">&nbsp;                    found = true;</b>
+&nbsp;                    break;
+&nbsp;                }
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (found) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Post &quot; + postId + &quot; removed from album &quot; + albumId));</b>
+&nbsp;            } else {
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Post &quot; + postId + &quot; not found in album &quot; + albumId));</b>
+&nbsp;            }
+&nbsp;
+&nbsp;        } catch (NumberFormatException e) {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Format: delete post {postId} from album {albumId}\nExample: delete post 69 from album 1&quot;));</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Error deleting post: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void handleDeleteAlbum(String command, WebSocketSession session, String username) throws IOException {
+&nbsp;        try {
+<b class="nc">&nbsp;            Long albumId = Long.valueOf(command.replace(&quot;delete album&quot;, &quot;&quot;).trim());</b>
+&nbsp;
+<b class="nc">&nbsp;            Optional&lt;CySharedAlbum&gt; album = albumRepo.findById(albumId);</b>
+<b class="nc">&nbsp;            if (!album.isPresent()) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Album &quot; + albumId + &quot; not found&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (!album.get().getOwner().getUsername().equals(username)) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;You can only delete your own albums&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+&nbsp;            // FIXED: Use Album_Id instead of AlbumId
+<b class="nc">&nbsp;            List&lt;CySharedAlbumPost&gt; posts = albumPostRepo.findByAlbum_Id(albumId);</b>
+<b class="nc">&nbsp;            for (CySharedAlbumPost post : posts) {</b>
+<b class="nc">&nbsp;                albumPostRepo.delete(post);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            albumRepo.delete(album.get());</b>
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Album &quot; + albumId + &quot; deleted successfully&quot;));</b>
+&nbsp;
+&nbsp;        } catch (NumberFormatException e) {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Format: delete album {albumId}\nExample: delete album 1&quot;));</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Error deleting album: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void handleShareAlbum(String command, WebSocketSession session, String sender) throws IOException {
+&nbsp;        try {
+<b class="nc">&nbsp;            String[] parts = command.split(&quot; to &quot;);</b>
+<b class="nc">&nbsp;            if (parts.length != 2) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Format: share album {albumId} to {username}&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            String albumPart = parts[0].replace(&quot;share album&quot;, &quot;&quot;).trim();</b>
+<b class="nc">&nbsp;            String recipient = parts[1].trim();</b>
+<b class="nc">&nbsp;            Long albumId = Long.valueOf(albumPart);</b>
+&nbsp;
+<b class="nc">&nbsp;            Optional&lt;CySharedAlbum&gt; album = albumRepo.findById(albumId);</b>
+<b class="nc">&nbsp;            if (!album.isPresent()) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Album &quot; + albumId + &quot; not found&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            String albumURL = BASE_URL + &quot;/shared-albums/&quot; + albumId;</b>
+<b class="nc">&nbsp;            String albumName = album.get().getName();</b>
+&nbsp;
+<b class="nc">&nbsp;            String notification = String.format(</b>
+&nbsp;                    &quot;Album shared from %s:\n&quot; +
+&nbsp;                            &quot;Album: %s\n&quot; +
+&nbsp;                            &quot;URL: %s&quot;,
+&nbsp;                    sender, albumName, albumURL
+&nbsp;            );
+&nbsp;
+<b class="nc">&nbsp;            sendToUser(recipient, notification);</b>
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Album shared to &quot; + recipient));</b>
+&nbsp;
+&nbsp;        } catch (NumberFormatException e) {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Album ID must be a number&quot;));</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Error: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void handleSharePost(String command, WebSocketSession session, String sender) throws IOException {
+&nbsp;        try {
+<b class="nc">&nbsp;            String[] parts = command.split(&quot; with &quot;);</b>
+<b class="nc">&nbsp;            if (parts.length != 2) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Format: share post {postId} to album {albumId} with {username}&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            String recipient = parts[1].trim();</b>
+<b class="nc">&nbsp;            String[] middleParts = parts[0].split(&quot; to album &quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;            Long postId = Long.valueOf(middleParts[0].replace(&quot;share post&quot;, &quot;&quot;).trim());</b>
+<b class="nc">&nbsp;            Long albumId = Long.valueOf(middleParts[1].trim());</b>
+&nbsp;
+<b class="nc">&nbsp;            Optional&lt;CySharedAlbum&gt; album = albumRepo.findById(albumId);</b>
+<b class="nc">&nbsp;            Optional&lt;CyPost&gt; post = postRepo.findById(postId);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (!album.isPresent()) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Album &quot; + albumId + &quot; not found&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+<b class="nc">&nbsp;            if (!post.isPresent()) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Post &quot; + postId + &quot; not found&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            CySharedAlbumPost albumPost = new CySharedAlbumPost();</b>
+<b class="nc">&nbsp;            albumPost.setAlbum(album.get());</b>
+<b class="nc">&nbsp;            albumPost.setPost(post.get());</b>
+<b class="nc">&nbsp;            albumPostRepo.save(albumPost);</b>
+&nbsp;
+<b class="nc">&nbsp;            String postURL = BASE_URL + &quot;/post/&quot; + postId;</b>
+<b class="nc">&nbsp;            String albumURL = BASE_URL + &quot;/shared-albums/&quot; + albumId;</b>
+<b class="nc">&nbsp;            String postTitle = post.get().getTitle() != null ? post.get().getTitle() : &quot;Untitled Post&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;            String notification = String.format(</b>
+&nbsp;                    &quot;Post shared from %s:\n&quot; +
+&nbsp;                            &quot;Post: %s\n&quot; +
+&nbsp;                            &quot;Post URL: %s\n&quot; +
+&nbsp;                            &quot;Album: %s\n&quot; +
+&nbsp;                            &quot;Album URL: %s&quot;,
+<b class="nc">&nbsp;                    sender, postTitle, postURL, album.get().getName(), albumURL</b>
+&nbsp;            );
+&nbsp;
+<b class="nc">&nbsp;            sendToUser(recipient, notification);</b>
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Post &quot; + postId + &quot; shared to album and sent to &quot; + recipient));</b>
+&nbsp;
+&nbsp;        } catch (NumberFormatException e) {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;ID must be a number&quot;));</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Error: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void handleGetAlbum(String command, WebSocketSession session) throws IOException {
+&nbsp;        try {
+<b class="nc">&nbsp;            Long albumId = Long.valueOf(command.replace(&quot;get album&quot;, &quot;&quot;).trim());</b>
+<b class="nc">&nbsp;            Optional&lt;CySharedAlbum&gt; album = albumRepo.findById(albumId);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (!album.isPresent()) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;Album &quot; + albumId + &quot; not found&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+&nbsp;            // FIXED: Use Album_Id instead of AlbumId
+<b class="nc">&nbsp;            List&lt;CySharedAlbumPost&gt; posts = albumPostRepo.findByAlbum_Id(albumId);</b>
+<b class="nc">&nbsp;            String response = String.format(</b>
+&nbsp;                    &quot;Album Details:\n&quot; +
+&nbsp;                            &quot;ID: %d\n&quot; +
+&nbsp;                            &quot;Name: %s\n&quot; +
+&nbsp;                            &quot;Owner: %s\n&quot; +
+&nbsp;                            &quot;Posts: %d\n&quot; +
+&nbsp;                            &quot;URL: %s&quot;,
+<b class="nc">&nbsp;                    albumId, album.get().getName(), album.get().getOwner().getUsername(),</b>
+<b class="nc">&nbsp;                    posts.size(), BASE_URL + &quot;/shared-albums/&quot; + albumId</b>
+&nbsp;            );
+&nbsp;
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(response));</b>
+&nbsp;        } catch (NumberFormatException e) {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Album ID must be a number&quot;));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void listAlbums(WebSocketSession session, String username) throws IOException {
+&nbsp;        try {
+<b class="nc">&nbsp;            CyUser user = userRepo.getCyUserByUsername(username);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (user == null) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;User &#39;&quot; + username + &quot;&#39; not found&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            List&lt;CySharedAlbum&gt; albums = albumRepo.findByOwner_Id(user.getId());</b>
+&nbsp;
+<b class="nc">&nbsp;            if (albums.isEmpty()) {</b>
+<b class="nc">&nbsp;                session.sendMessage(new TextMessage(&quot;No albums found&quot;));</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            StringBuilder response = new StringBuilder(&quot;Your Albums:\n&quot;);</b>
+<b class="nc">&nbsp;            for (CySharedAlbum album : albums) {</b>
+<b class="nc">&nbsp;                response.append(String.format(&quot;[%d] %s (Owner: %s)\n&quot;,</b>
+<b class="nc">&nbsp;                        album.getId(), album.getName(), album.getOwner().getUsername()));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(response.toString()));</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            session.sendMessage(new TextMessage(&quot;Error listing albums: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void sendHelp(WebSocketSession session) throws IOException {
+<b class="nc">&nbsp;        String help = &quot;Available Commands:\n\n&quot; +</b>
+&nbsp;                &quot;1. Create a new album:\n&quot; +
+&nbsp;                &quot;   create album {name}\n&quot; +
+&nbsp;                &quot;   Example: create album My Photos\n\n&quot; +
+&nbsp;                &quot;2. List your albums:\n&quot; +
+&nbsp;                &quot;   list albums\n\n&quot; +
+&nbsp;                &quot;3. Get album details:\n&quot; +
+&nbsp;                &quot;   get album {albumId}\n&quot; +
+&nbsp;                &quot;   Example: get album 1\n\n&quot; +
+&nbsp;                &quot;4. Add a post to your album:\n&quot; +
+&nbsp;                &quot;   add post {postId} to album {albumId}\n&quot; +
+&nbsp;                &quot;   Example: add post 69 to album 1\n\n&quot; +
+&nbsp;                &quot;5. Delete a post from your album:\n&quot; +
+&nbsp;                &quot;   delete post {postId} from album {albumId}\n&quot; +
+&nbsp;                &quot;   Example: delete post 69 from album 1\n\n&quot; +
+&nbsp;                &quot;6. Delete your album:\n&quot; +
+&nbsp;                &quot;   delete album {albumId}\n&quot; +
+&nbsp;                &quot;   Example: delete album 1\n\n&quot; +
+&nbsp;                &quot;7. Share an album:\n&quot; +
+&nbsp;                &quot;   share album {albumId} to {username}\n&quot; +
+&nbsp;                &quot;   Example: share album 1 to jane_smith\n\n&quot; +
+&nbsp;                &quot;8. Share a post to an album:\n&quot; +
+&nbsp;                &quot;   share post {postId} to album {albumId} with {username}\n&quot; +
+&nbsp;                &quot;   Example: share post 69 to album 1 with jane_smith\n\n&quot; +
+&nbsp;                &quot;9. Show this help:\n&quot; +
+&nbsp;                &quot;   help&quot;;
+&nbsp;
+<b class="nc">&nbsp;        session.sendMessage(new TextMessage(help));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void sendToUser(String username, String message) throws IOException {
+<b class="nc">&nbsp;        WebSocketSession recipientSession = userSessions.get(username);</b>
+<b class="nc">&nbsp;        if (recipientSession != null &amp;&amp; recipientSession.isOpen()) {</b>
+<b class="nc">&nbsp;            recipientSession.sendMessage(new TextMessage(message));</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            System.out.println(&quot;User &quot; + username + &quot; is not connected&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void afterConnectionClosed(WebSocketSession session, org.springframework.web.socket.CloseStatus status) throws Exception {
+<b class="nc">&nbsp;        sessions.remove(session);</b>
+<b class="nc">&nbsp;        String username = extractUsername(session);</b>
+<b class="nc">&nbsp;        if (username != null) {</b>
+<b class="nc">&nbsp;            userSessions.remove(username);</b>
+<b class="nc">&nbsp;            System.out.println(&quot;User disconnected: &quot; + username);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private String extractUsername(WebSocketSession session) {
+<b class="nc">&nbsp;        String uri = session.getUri().toString();</b>
+<b class="nc">&nbsp;        if (uri.contains(&quot;/albumshare/&quot;)) {</b>
+<b class="nc">&nbsp;            return uri.substring(uri.lastIndexOf(&quot;/&quot;) + 1);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return null;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-11 00:31</div>
+</div>
+</body>
+</html>

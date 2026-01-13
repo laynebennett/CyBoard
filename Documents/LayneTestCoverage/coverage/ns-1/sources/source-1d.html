@@ -1,0 +1,386 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CyTagsAdminController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.cyboard.app</a>
+</div>
+
+<h1>Coverage Summary for Class: CyTagsAdminController (coms309.cyboard.app)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CyTagsAdminController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    5.9%
+  </span>
+  <span class="absValue">
+    (1/17)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/32)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0.8%
+  </span>
+  <span class="absValue">
+    (1/122)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.cyboard.app;
+&nbsp;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.*;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/api/admin/tags&quot;)
+<b class="fc">&nbsp;public class CyTagsAdminController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyTagsRepo tagRepo;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyPostRepo postRepo;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyUserRepo userRepo;
+&nbsp;
+&nbsp;
+&nbsp;    // Returns a bunch of tag stats for the dashboard
+&nbsp;    @GetMapping(&quot;/stats&quot;)
+&nbsp;    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; getTagStatistics() {
+<b class="nc">&nbsp;        List&lt;CyTags&gt; allTags = tagRepo.findAll();</b>
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; stats = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        stats.put(&quot;totalTags&quot;, allTags.size());</b>
+<b class="nc">&nbsp;        stats.put(&quot;totalPosts&quot;, postRepo.count());</b>
+<b class="nc">&nbsp;        stats.put(&quot;topTags&quot;, getTopTags(allTags, 10));</b>
+<b class="nc">&nbsp;        stats.put(&quot;unusedTags&quot;, countUnusedTags(allTags));</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(stats);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // helper to get top tags
+&nbsp;    private List&lt;Map&lt;String, Object&gt;&gt; getTopTags(List&lt;CyTags&gt; tags, int limit) {
+<b class="nc">&nbsp;        return tags.stream()</b>
+<b class="nc">&nbsp;                .sorted((a, b) -&gt; Integer.compare(b.getPosts().size(), a.getPosts().size()))</b>
+<b class="nc">&nbsp;                .limit(limit)</b>
+<b class="nc">&nbsp;                .map(this::tagToMap)</b>
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // helper to count unused tags
+&nbsp;    private long countUnusedTags(List&lt;CyTags&gt; tags) {
+<b class="nc">&nbsp;        return tags.stream().filter(t -&gt; t.getPosts().isEmpty()).count();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    // Get all tags with post counts
+&nbsp;    @GetMapping
+&nbsp;    public ResponseEntity&lt;List&lt;Map&lt;String, Object&gt;&gt;&gt; getAllTagsDetailed() {
+<b class="nc">&nbsp;        List&lt;CyTags&gt; tags = tagRepo.findAll();</b>
+<b class="nc">&nbsp;        return ResponseEntity.ok(tags.stream().map(this::tagToMap).collect(Collectors.toList()));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get details for a specific tag
+&nbsp;    @GetMapping(&quot;/{id}/details&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getTagDetails(@PathVariable Long id) {
+<b class="nc">&nbsp;        CyTags tag = tagRepo.findById(id).orElse(null);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (tag == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(&quot;Tag not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; details = tagToMap(tag);</b>
+<b class="nc">&nbsp;        details.put(&quot;postIds&quot;, tag.getPosts().stream().map(CyPost::getId).collect(Collectors.toList()));</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(details);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    // create multiple tags at once
+&nbsp;    @PostMapping(&quot;/bulk&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; createMultipleTags(@RequestBody List&lt;String&gt; tagNames) {
+<b class="nc">&nbsp;        List&lt;String&gt; created = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;        List&lt;String&gt; skipped = new ArrayList&lt;&gt;();</b>
+&nbsp;
+<b class="nc">&nbsp;        for (String tagName : tagNames) {</b>
+<b class="nc">&nbsp;            if (tagRepo.existsByName(tagName)) {</b>
+<b class="nc">&nbsp;                skipped.add(tagName);</b>
+&nbsp;            } else {
+<b class="nc">&nbsp;                tagRepo.save(new CyTags(tagName));</b>
+<b class="nc">&nbsp;                created.add(tagName);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; result = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        result.put(&quot;created&quot;, created);</b>
+<b class="nc">&nbsp;        result.put(&quot;skipped&quot;, skipped);</b>
+<b class="nc">&nbsp;        result.put(&quot;createdCount&quot;, created.size());</b>
+<b class="nc">&nbsp;        result.put(&quot;skippedCount&quot;, skipped.size());</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.status(HttpStatus.CREATED).body(result);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // delete multiple tags
+&nbsp;    @DeleteMapping(&quot;/bulk&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; deleteMultipleTags(@RequestBody List&lt;Long&gt; tagIds) {
+<b class="nc">&nbsp;        List&lt;Long&gt; deleted = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;        List&lt;Long&gt; notFound = new ArrayList&lt;&gt;();</b>
+&nbsp;
+<b class="nc">&nbsp;        for (Long tagId : tagIds) {</b>
+<b class="nc">&nbsp;            if (tagRepo.existsById(tagId)) {</b>
+<b class="nc">&nbsp;                tagRepo.deleteById(tagId);</b>
+<b class="nc">&nbsp;                deleted.add(tagId);</b>
+&nbsp;            } else {
+<b class="nc">&nbsp;                notFound.add(tagId);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; result = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        result.put(&quot;deleted&quot;, deleted);</b>
+<b class="nc">&nbsp;        result.put(&quot;notFound&quot;, notFound);</b>
+<b class="nc">&nbsp;        result.put(&quot;deletedCount&quot;, deleted.size());</b>
+<b class="nc">&nbsp;        result.put(&quot;notFoundCount&quot;, notFound.size());</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(result);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // get all unused tags
+&nbsp;    @GetMapping(&quot;/unused&quot;)
+&nbsp;    public ResponseEntity&lt;List&lt;Map&lt;String, Object&gt;&gt;&gt; getUnusedTags() {
+<b class="nc">&nbsp;        List&lt;Map&lt;String, Object&gt;&gt; unusedTags = tagRepo.findAll().stream()</b>
+<b class="nc">&nbsp;                .filter(tag -&gt; tag.getPosts().isEmpty())</b>
+<b class="nc">&nbsp;                .map(tag -&gt; {</b>
+<b class="nc">&nbsp;                    Map&lt;String, Object&gt; m = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;                    m.put(&quot;id&quot;, tag.getId());</b>
+<b class="nc">&nbsp;                    m.put(&quot;name&quot;, tag.getName());</b>
+<b class="nc">&nbsp;                    return m;</b>
+&nbsp;                })
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(unusedTags);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // delete all unused tags
+&nbsp;    @DeleteMapping(&quot;/unused&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; deleteUnusedTags() {
+<b class="nc">&nbsp;        List&lt;CyTags&gt; unusedTags = tagRepo.findAll().stream()</b>
+<b class="nc">&nbsp;                .filter(tag -&gt; tag.getPosts().isEmpty())</b>
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;
+<b class="nc">&nbsp;        tagRepo.deleteAll(unusedTags);</b>
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; result = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        result.put(&quot;deletedCount&quot;, unusedTags.size());</b>
+<b class="nc">&nbsp;        result.put(&quot;message&quot;, &quot;Deleted &quot; + unusedTags.size() + &quot; unused tags&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(result);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // merge two tags together
+&nbsp;    @PostMapping(&quot;/merge&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; mergeTags(@RequestBody Map&lt;String, Long&gt; mergeRequest) {
+<b class="nc">&nbsp;        Long sourceTagId = mergeRequest.get(&quot;sourceTagId&quot;);</b>
+<b class="nc">&nbsp;        Long targetTagId = mergeRequest.get(&quot;targetTagId&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (sourceTagId == null || targetTagId == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Both sourceTagId and targetTagId are required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (sourceTagId.equals(targetTagId)) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Cannot merge a tag with itself&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        CyTags sourceTag = tagRepo.findById(sourceTagId).orElse(null);</b>
+<b class="nc">&nbsp;        CyTags targetTag = tagRepo.findById(targetTagId).orElse(null);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (sourceTag == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(&quot;Source tag not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (targetTag == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(&quot;Target tag not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // move posts from source to target
+<b class="nc">&nbsp;        Set&lt;CyPost&gt; postsToMove = new HashSet&lt;&gt;(sourceTag.getPosts());</b>
+<b class="nc">&nbsp;        for (CyPost post : postsToMove) {</b>
+<b class="nc">&nbsp;            post.removeTag(sourceTagId);</b>
+<b class="nc">&nbsp;            post.addTag(targetTag);</b>
+<b class="nc">&nbsp;            postRepo.save(post);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        tagRepo.delete(sourceTag);</b>
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; result = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        result.put(&quot;message&quot;, &quot;Successfully merged tags&quot;);</b>
+<b class="nc">&nbsp;        result.put(&quot;sourceTagName&quot;, sourceTag.getName());</b>
+<b class="nc">&nbsp;        result.put(&quot;targetTagName&quot;, targetTag.getName());</b>
+<b class="nc">&nbsp;        result.put(&quot;movedPosts&quot;, postsToMove.size());</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(result);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    // rename a tag
+&nbsp;    @PutMapping(&quot;/{id}/rename&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; renameTag(@PathVariable Long id, @RequestBody Map&lt;String, String&gt; request) {
+<b class="nc">&nbsp;        String newName = request.get(&quot;newName&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (newName == null || newName.trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;New name is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        CyTags tag = tagRepo.findById(id).orElse(null);</b>
+<b class="nc">&nbsp;        if (tag == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(&quot;Tag not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (tagRepo.existsByName(newName)) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.CONFLICT).body(&quot;A tag with this name already exists&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        String oldName = tag.getName();</b>
+<b class="nc">&nbsp;        tag.setName(newName);</b>
+<b class="nc">&nbsp;        tagRepo.save(tag);</b>
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; result = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        result.put(&quot;message&quot;, &quot;Tag renamed successfully&quot;);</b>
+<b class="nc">&nbsp;        result.put(&quot;oldName&quot;, oldName);</b>
+<b class="nc">&nbsp;        result.put(&quot;newName&quot;, newName);</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(result);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // search tags by name
+&nbsp;    @GetMapping(&quot;/search&quot;)
+&nbsp;    public ResponseEntity&lt;List&lt;Map&lt;String, Object&gt;&gt;&gt; searchTags(@RequestParam String query) {
+<b class="nc">&nbsp;        List&lt;Map&lt;String, Object&gt;&gt; results = tagRepo.findAll().stream()</b>
+<b class="nc">&nbsp;                .filter(tag -&gt; tag.getName().toLowerCase().contains(query.toLowerCase()))</b>
+<b class="nc">&nbsp;                .map(this::tagToMap)</b>
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(results);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // sort tags by post count
+&nbsp;    @GetMapping(&quot;/sorted&quot;)
+&nbsp;    public ResponseEntity&lt;List&lt;Map&lt;String, Object&gt;&gt;&gt; getTagsSorted(@RequestParam(defaultValue = &quot;desc&quot;) String order) {
+<b class="nc">&nbsp;        List&lt;Map&lt;String, Object&gt;&gt; sorted = tagRepo.findAll().stream()</b>
+<b class="nc">&nbsp;                .sorted((a, b) -&gt; {</b>
+<b class="nc">&nbsp;                    int cmp = Integer.compare(a.getPosts().size(), b.getPosts().size());</b>
+<b class="nc">&nbsp;                    return order.equalsIgnoreCase(&quot;asc&quot;) ? cmp : -cmp;</b>
+&nbsp;                })
+<b class="nc">&nbsp;                .map(this::tagToMap)</b>
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(sorted);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    // convert tag to map
+&nbsp;    private Map&lt;String, Object&gt; tagToMap(CyTags tag) {
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; m = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        m.put(&quot;id&quot;, tag.getId());</b>
+<b class="nc">&nbsp;        m.put(&quot;name&quot;, tag.getName());</b>
+<b class="nc">&nbsp;        m.put(&quot;postCount&quot;, tag.getPosts().size());</b>
+<b class="nc">&nbsp;        return m;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-11 00:31</div>
+</div>
+</body>
+</html>

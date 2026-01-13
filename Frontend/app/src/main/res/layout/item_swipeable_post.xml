@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_margin="20dp"
+    app:cardCornerRadius="28dp"
+    app:cardElevation="12dp"
+    app:cardBackgroundColor="@color/card_bg"
+    app:strokeColor="@color/is_light_red"
+    app:strokeWidth="3dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Post Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="12dp">
+
+            <TextView
+                android:id="@+id/swipe_post_author"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Author"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="@color/is_red" />
+
+            <ImageButton
+                android:id="@+id/swipe_post_shuffle_button"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/button_red_style"
+                android:src="@android:drawable/ic_menu_rotate"
+                android:contentDescription="Shuffle to random post"
+                android:scaleType="fitCenter"
+                android:padding="6dp"
+                app:tint="@color/white"
+                android:elevation="2dp" />
+
+            <TextView
+                android:id="@+id/swipe_post_timestamp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Timestamp"
+                android:textSize="12sp"
+                android:textColor="@color/text_secondary" />
+
+        </LinearLayout>
+
+        <!-- Post Image -->
+        <ImageView
+            android:id="@+id/swipe_post_image"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="300dp"
+            android:maxHeight="500dp"
+            android:scaleType="centerCrop"
+            android:background="@color/light_gray"
+            android:layout_marginBottom="12dp"
+            android:contentDescription="Post image" />
+
+        <!-- Post Content -->
+        <TextView
+            android:id="@+id/swipe_post_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Post content here"
+            android:textSize="16sp"
+            android:textColor="@color/text_primary"
+            android:layout_marginBottom="12dp"
+            android:maxLines="4"
+            android:ellipsize="end" />
+
+        <!-- Post Tags -->
+        <TextView
+            android:id="@+id/swipe_post_tags"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textSize="14sp"
+            android:textColor="@color/is_light_red"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Post Actions -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="8dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
+
+            <Button
+                android:id="@+id/swipe_post_pass_button"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1.2"
+                android:text="✕ Pass"
+                android:textSize="14sp"
+                android:textColor="@color/white"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/button_red_style"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:minHeight="48dp" />
+
+            <Button
+                android:id="@+id/swipe_post_like_button"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1.2"
+                android:text="🌪️ Like"
+                android:textSize="14sp"
+                android:textColor="@color/white"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/button_red_style"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:minHeight="48dp" />
+
+            <TextView
+                android:id="@+id/swipe_post_likes"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="0.6"
+                android:text="❤️ 0"
+                android:textSize="14sp"
+                android:textColor="@color/text_primary"
+                android:gravity="center"
+                android:visibility="visible"
+                android:clickable="false"
+                android:focusable="false" />
+
+            <TextView
+                android:id="@+id/swipe_post_comments"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="💬 Comments"
+                android:textSize="14sp"
+                android:textColor="@color/text_primary"
+                android:gravity="center"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>
+

@@ -1,0 +1,271 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CyFollowerController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.cyboard.app</a>
+</div>
+
+<h1>Coverage Summary for Class: CyFollowerController (coms309.cyboard.app)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CyFollowerController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    70%
+  </span>
+  <span class="absValue">
+    (7/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    42.9%
+  </span>
+  <span class="absValue">
+    (6/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75.5%
+  </span>
+  <span class="absValue">
+    (40/53)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.cyboard.app;
+&nbsp;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/follower&quot;)
+&nbsp;
+<b class="fc">&nbsp;public class CyFollowerController {</b>
+&nbsp;
+<b class="fc">&nbsp;    private final String success = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;</b>
+<b class="fc">&nbsp;    private final String failure = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyFollowerRepo followerRepo;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyUserRepo userRepo;
+&nbsp;
+&nbsp;    // POST - CREATE A FOLLOW REQUEST
+&nbsp;    @PostMapping
+&nbsp;    public String addCyFollower(@RequestBody CyFollower cyFollower){
+<b class="pc">&nbsp;        if(cyFollower == null){</b>
+<b class="nc">&nbsp;            return failure;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        CyFollower newFollow = cyFollower;</b>
+&nbsp;
+<b class="fc">&nbsp;        String isPrivateUsername = newFollow.getFollowing();//get the username of the person they are following</b>
+&nbsp;
+<b class="fc">&nbsp;        Optional&lt;CyUser&gt; optionalIsPrivateUser = userRepo.findByUsername(isPrivateUsername);//get their user info from user repo</b>
+&nbsp;
+<b class="pc">&nbsp;        if(optionalIsPrivateUser.isPresent()) {//see if they are present in the repo</b>
+&nbsp;
+<b class="fc">&nbsp;            CyUser isPrivateUser = optionalIsPrivateUser.get();</b>
+&nbsp;
+<b class="fc">&nbsp;            String user1 = cyFollower.getFollower();</b>
+<b class="fc">&nbsp;            Optional&lt;CyUser&gt; optionalUser1 = userRepo.findByUsername(user1);</b>
+<b class="fc">&nbsp;            CyUser cyUser1 = optionalUser1.get();</b>
+&nbsp;
+<b class="fc">&nbsp;            cyFollower.setUser1(cyUser1);</b>
+<b class="fc">&nbsp;            cyFollower.setUser2(isPrivateUser);</b>
+&nbsp;
+<b class="pc">&nbsp;            if (!isPrivateUser.getIsPrivate()) {//If the person they are following is public, accept follow</b>
+<b class="fc">&nbsp;                newFollow.setAccepted(true);</b>
+<b class="fc">&nbsp;                followerRepo.save(newFollow);</b>
+&nbsp;
+<b class="fc">&nbsp;                UserFollowingUpdate(newFollow);</b>
+&nbsp;
+&nbsp;            } else {
+<b class="nc">&nbsp;                newFollow.setAccepted(false);</b>
+<b class="nc">&nbsp;                followerRepo.save(newFollow);</b>
+&nbsp;            }
+&nbsp;
+&nbsp;        }else{
+<b class="nc">&nbsp;            return &quot;Couldn&#39;t find user&quot;;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return success;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // GET ALL
+&nbsp;    @GetMapping
+&nbsp;    public List&lt;CyFollower&gt; getAllCyFollower(){
+<b class="nc">&nbsp;        return followerRepo.findAll();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // GET BY ID
+&nbsp;    @GetMapping(&quot;/{id}&quot;)
+&nbsp;    public List&lt;CyFollower&gt; getCyFollower(@PathVariable Long id){
+<b class="nc">&nbsp;        return followerRepo.findAllById(id);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // GET WHAT USERS FOLLOW SOMEONE
+&nbsp;    @GetMapping(&quot;/follower/{follower}&quot;)
+&nbsp;    public List&lt;CyFollower&gt; getCyFollowerByFollower(@PathVariable String follower){
+<b class="fc">&nbsp;        return followerRepo.findAllByFollowing(follower);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // GET WHAT USERS SOMEONE FOLLOWS
+&nbsp;    @GetMapping(&quot;/following/{following}&quot;)
+&nbsp;    public List&lt;CyFollower&gt; getCyFollowerByFollowing(@PathVariable String following){
+<b class="fc">&nbsp;        return followerRepo.findAllByFollower(following);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // PUT - all users
+&nbsp;    @PutMapping()
+&nbsp;    public String updateCyFollower(@RequestBody CyFollower cyFollower){
+<b class="nc">&nbsp;        if(cyFollower == null){</b>
+<b class="nc">&nbsp;            return failure;</b>
+&nbsp;        }
+<b class="nc">&nbsp;        followerRepo.save(cyFollower);</b>
+<b class="nc">&nbsp;        return success;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // PUT FOR ACCEPTED
+&nbsp;    @PutMapping(&quot;/accepted/{id}&quot;)
+&nbsp;    public String updateAccepted(@RequestBody CyFollower cyFollower, @PathVariable Long id){
+<b class="pc">&nbsp;        if(cyFollower == null){</b>
+<b class="nc">&nbsp;            return failure;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Optional&lt;CyFollower&gt; optionalCyFollower = followerRepo.findById(id);</b>
+&nbsp;
+<b class="pc">&nbsp;        if(optionalCyFollower.isPresent()) {</b>
+<b class="fc">&nbsp;            CyFollower existingCyFollower = optionalCyFollower.get();</b>
+&nbsp;
+<b class="fc">&nbsp;            existingCyFollower.setAccepted(cyFollower.getAccepted());//sets the accepted, use if the follow request is accepted</b>
+&nbsp;
+<b class="fc">&nbsp;            followerRepo.save(existingCyFollower);</b>
+&nbsp;
+<b class="fc">&nbsp;            UserFollowingUpdate(existingCyFollower);</b>
+&nbsp;
+<b class="fc">&nbsp;            return success;</b>
+&nbsp;
+<b class="nc">&nbsp;        } else { return &quot;follow not found from id&quot;; }</b>
+&nbsp;
+&nbsp;    }
+&nbsp;
+&nbsp;    // DELETE BY ID
+&nbsp;    @DeleteMapping(&quot;/{id}&quot;)
+&nbsp;    public String deleteCyFollower(@PathVariable Long id){
+<b class="pc">&nbsp;        if(id == null){</b>
+<b class="nc">&nbsp;            return failure;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        CyFollower deleted = followerRepo.getCyFollowerById(id);</b>
+&nbsp;
+<b class="fc">&nbsp;        followerRepo.deleteById(id);</b>
+&nbsp;
+<b class="fc">&nbsp;        UserFollowingUpdate(deleted);</b>
+&nbsp;
+<b class="fc">&nbsp;        return success;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // HELPER METHOD FOR ADJUSTING CYUSER FOLLOWER/FOLLOWING COUNTS
+&nbsp;    private void UserFollowingUpdate(CyFollower cyFollower){
+&nbsp;
+<b class="fc">&nbsp;        CyUser newFollower = userRepo.getCyUserByUsername((cyFollower.getFollower()));</b>
+<b class="fc">&nbsp;        newFollower.setFollowing(followerRepo.findAllByFollowerAndAccepted(newFollower.getUsername(), true).size());</b>
+<b class="fc">&nbsp;        userRepo.save(newFollower);</b>
+&nbsp;
+<b class="fc">&nbsp;        CyUser newFollowing = userRepo.getCyUserByUsername((cyFollower.getFollowing()));</b>
+<b class="fc">&nbsp;        newFollowing.setFollowers(followerRepo.findAllByFollowingAndAccepted(newFollowing.getUsername(), true).size());</b>
+<b class="fc">&nbsp;        userRepo.save(newFollowing);</b>
+&nbsp;
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-11 00:31</div>
+</div>
+</body>
+</html>

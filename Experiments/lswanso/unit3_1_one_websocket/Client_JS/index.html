@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>WebSocket Chat Room</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div id="wrapper">
+    <h1>WebSocket Chat Application</h1>
+    <table style="width: 100%">
+        <tr>
+            <td>
+                <input type="text" id="wsserver"
+                       style="width: 15rem;"
+                       placeholder="ws://localhost:8080/chat/"
+                       value="ws://localhost:8080/chat/"
+                />
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <input type="text" id="username" style="width: 100%;" placeholder="Enter your username" />
+                <button class="button" type="button" onclick="connect();">Connect</button>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <textarea readonly="true" rows="10" cols="80" id="log" placeholder="Chat messages will appear here..."></textarea>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <div class="emoji-bar">
+                    <button onclick="addEmoji('😀')">😀</button>
+                    <button onclick="addEmoji('😂')">😂</button>
+                    <button onclick="addEmoji('❤️')">❤️</button>
+                    <button onclick="addEmoji('👍')">👍</button>
+                    <button onclick="addEmoji('🔥')">🔥</button>
+                    <button onclick="addEmoji('😊')">😊</button>
+                    <button onclick="addEmoji('😎')">😎</button>
+                    <button onclick="addEmoji('🎉')">🎉</button>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <input type="text" size="51" id="msg" placeholder="Type your message here" />
+                <button class="button" type="button" onclick="send();">Send</button>
+            </td>
+        </tr>
+    </table>
+</div>
+</body>
+<script src="websocket.js"></script>
+
+</html>

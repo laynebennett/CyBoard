@@ -1,0 +1,357 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CyUserController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.cyboard.app</a>
+</div>
+
+<h1>Coverage Summary for Class: CyUserController (coms309.cyboard.app)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CyUserController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    40%
+  </span>
+  <span class="absValue">
+    (4/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    13.2%
+  </span>
+  <span class="absValue">
+    (10/76)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    16.3%
+  </span>
+  <span class="absValue">
+    (16/98)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.cyboard.app;
+&nbsp;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/users&quot;)
+<b class="fc">&nbsp;public class CyUserController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyUserRepo userRepo;
+&nbsp;
+<b class="fc">&nbsp;    private BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();</b>
+&nbsp;
+&nbsp;    private static final String SUCCESS = &quot;{\&quot;message\&quot;:\&quot;success\&quot;}&quot;;
+&nbsp;    private static final String FAILURE = &quot;{\&quot;message\&quot;:\&quot;failure\&quot;}&quot;;
+&nbsp;    private static final String INVALID_EMAIL = &quot;{\&quot;message\&quot;:\&quot;Email must be an @iastate.edu address\&quot;}&quot;;
+&nbsp;    private static final String DUPLICATE_USERNAME = &quot;{\&quot;message\&quot;:\&quot;Username already exists\&quot;}&quot;;
+&nbsp;    private static final String DUPLICATE_EMAIL = &quot;{\&quot;message\&quot;:\&quot;Email already exists\&quot;}&quot;;
+&nbsp;    private static final String INVALID_CREDENTIALS = &quot;{\&quot;message\&quot;:\&quot;Invalid username or password\&quot;}&quot;;
+&nbsp;
+&nbsp;    @PostMapping(&quot;/signup&quot;)
+&nbsp;    public String signup(@RequestBody CyUser user) {
+&nbsp;        // Validate input
+<b class="pc">&nbsp;        if (user == null || user.getEmail() == null || user.getUsername() == null || user.getPassword() == null) {</b>
+<b class="nc">&nbsp;            return FAILURE;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Validate email format
+<b class="pc">&nbsp;        if (!isValidIaStateEmail(user.getEmail())) {</b>
+<b class="nc">&nbsp;            return INVALID_EMAIL;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Check duplicates
+<b class="pc">&nbsp;        if (userRepo.existsByUsername(user.getUsername())) {</b>
+<b class="nc">&nbsp;            return DUPLICATE_USERNAME;</b>
+&nbsp;        }
+&nbsp;
+<b class="pc">&nbsp;        if (userRepo.existsByEmail(user.getEmail())) {</b>
+<b class="nc">&nbsp;            return DUPLICATE_EMAIL;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Hash password and save
+<b class="fc">&nbsp;        user.setPassword(passwordEncoder.encode(user.getPassword()));</b>
+<b class="fc">&nbsp;        user.setAuthProvider(&quot;LOCAL&quot;);  // SET AUTH PROVIDER FOR LOCAL SIGNUP</b>
+<b class="fc">&nbsp;        userRepo.save(user);</b>
+<b class="fc">&nbsp;        return SUCCESS;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // POST - Login (Authenticate user)
+&nbsp;    @PostMapping(&quot;/login&quot;)
+&nbsp;    public String login(@RequestBody CyUser loginInfo) {
+<b class="nc">&nbsp;        String username = loginInfo.getUsername();</b>
+<b class="nc">&nbsp;        String password = loginInfo.getPassword();</b>
+&nbsp;
+<b class="nc">&nbsp;        if (username == null || password == null) {</b>
+<b class="nc">&nbsp;            return FAILURE;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Optional&lt;CyUser&gt; optionalUser = userRepo.findByUsername(username);</b>
+<b class="nc">&nbsp;        if (!optionalUser.isPresent()) {</b>
+<b class="nc">&nbsp;            return INVALID_CREDENTIALS;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        CyUser user = optionalUser.get();</b>
+&nbsp;
+&nbsp;        // CHECK IF USER HAS A PASSWORD (OAuth users don&#39;t)
+<b class="nc">&nbsp;        if (user.getPassword() == null) {</b>
+<b class="nc">&nbsp;            return &quot;{\&quot;message\&quot;:\&quot;This account uses Google Sign-In\&quot;}&quot;;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (passwordEncoder.matches(password, user.getPassword())) {</b>
+<b class="nc">&nbsp;            return SUCCESS;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return INVALID_CREDENTIALS;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // GET - Get all users (passwords removed)
+&nbsp;    @GetMapping
+&nbsp;    public ResponseEntity&lt;?&gt; getAllUsers() {
+&nbsp;        try {
+<b class="nc">&nbsp;            List&lt;CyUser&gt; users = userRepo.findAll();</b>
+<b class="nc">&nbsp;            for (CyUser user : users) {</b>
+<b class="nc">&nbsp;                user.setPassword(null);</b>
+&nbsp;            }
+<b class="nc">&nbsp;            return ResponseEntity.ok(users);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(&quot;{\&quot;message\&quot;:\&quot;Error fetching users\&quot;}&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // GET user by ID
+&nbsp;    @GetMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getUserById(@PathVariable Long id) {
+&nbsp;        try {
+<b class="nc">&nbsp;            Optional&lt;CyUser&gt; user = userRepo.findById(id);</b>
+<b class="nc">&nbsp;            if (user.isPresent()) {</b>
+<b class="nc">&nbsp;                user.get().setPassword(null);</b>
+<b class="nc">&nbsp;                return ResponseEntity.ok(user.get());</b>
+&nbsp;            }
+<b class="nc">&nbsp;            return ResponseEntity.notFound().build();</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(&quot;{\&quot;message\&quot;:\&quot;Error fetching user\&quot;}&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // GET user by username
+&nbsp;    @GetMapping(&quot;/username/{username}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getUserByUsername(@PathVariable String username) {
+&nbsp;        try {
+<b class="fc">&nbsp;            Optional&lt;CyUser&gt; user = userRepo.findByUsername(username);</b>
+<b class="pc">&nbsp;            if (user.isPresent()) {</b>
+<b class="fc">&nbsp;                user.get().setPassword(null);</b>
+<b class="fc">&nbsp;                return ResponseEntity.ok(user.get());</b>
+&nbsp;            }
+<b class="nc">&nbsp;            return ResponseEntity.notFound().build();</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(&quot;{\&quot;message\&quot;:\&quot;Error fetching user\&quot;}&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // PUT - Update user by ID
+&nbsp;    @PutMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; updateUser(@PathVariable Long id, @RequestBody CyUser userDetails) {
+&nbsp;        try {
+<b class="nc">&nbsp;            Optional&lt;CyUser&gt; optionalUser = userRepo.findById(id);</b>
+<b class="nc">&nbsp;            if (!optionalUser.isPresent()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.notFound().build();</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            CyUser existingUser = optionalUser.get();</b>
+&nbsp;
+&nbsp;            // Update fields if provided
+<b class="nc">&nbsp;            if (userDetails.getUsername() != null &amp;&amp; !userDetails.getUsername().isEmpty()) {</b>
+<b class="nc">&nbsp;                existingUser.setUsername(userDetails.getUsername());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (userDetails.getEmail() != null &amp;&amp; !userDetails.getEmail().isEmpty()) {</b>
+&nbsp;                // ONLY VALIDATE EMAIL FOR LOCAL USERS
+<b class="nc">&nbsp;                if (&quot;LOCAL&quot;.equals(existingUser.getAuthProvider())) {</b>
+<b class="nc">&nbsp;                    if (!isValidIaStateEmail(userDetails.getEmail())) {</b>
+<b class="nc">&nbsp;                        return ResponseEntity.badRequest()</b>
+<b class="nc">&nbsp;                                .body(&quot;{\&quot;message\&quot;:\&quot;Invalid email format\&quot;}&quot;);</b>
+&nbsp;                    }
+&nbsp;                }
+<b class="nc">&nbsp;                existingUser.setEmail(userDetails.getEmail());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (userDetails.getPassword() != null &amp;&amp; !userDetails.getPassword().isEmpty()) {</b>
+<b class="nc">&nbsp;                existingUser.setPassword(passwordEncoder.encode(userDetails.getPassword()));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (userDetails.getIsPrivate() != null) {</b>
+<b class="nc">&nbsp;                existingUser.setIsPrivate(userDetails.getIsPrivate());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            CyUser updated = userRepo.save(existingUser);</b>
+<b class="nc">&nbsp;            updated.setPassword(null);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(updated);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(&quot;{\&quot;message\&quot;:\&quot;Error updating user\&quot;}&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // PUT - Update user by username
+&nbsp;    @PutMapping(&quot;/username/{username}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; updateUserByUsername(@PathVariable String username, @RequestBody CyUser userDetails) {
+&nbsp;        try {
+<b class="nc">&nbsp;            Optional&lt;CyUser&gt; optionalUser = userRepo.findByUsername(username);</b>
+<b class="nc">&nbsp;            if (!optionalUser.isPresent()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.notFound().build();</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            CyUser existingUser = optionalUser.get();</b>
+&nbsp;
+&nbsp;            // Update fields if provided
+<b class="nc">&nbsp;            if (userDetails.getUsername() != null &amp;&amp; !userDetails.getUsername().isEmpty()) {</b>
+<b class="nc">&nbsp;                existingUser.setUsername(userDetails.getUsername());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (userDetails.getEmail() != null &amp;&amp; !userDetails.getEmail().isEmpty()) {</b>
+&nbsp;                // ONLY VALIDATE EMAIL FOR LOCAL USERS
+<b class="nc">&nbsp;                if (&quot;LOCAL&quot;.equals(existingUser.getAuthProvider())) {</b>
+<b class="nc">&nbsp;                    if (!isValidIaStateEmail(userDetails.getEmail())) {</b>
+<b class="nc">&nbsp;                        return ResponseEntity.badRequest()</b>
+<b class="nc">&nbsp;                                .body(&quot;{\&quot;message\&quot;:\&quot;Invalid email format\&quot;}&quot;);</b>
+&nbsp;                    }
+&nbsp;                }
+<b class="nc">&nbsp;                existingUser.setEmail(userDetails.getEmail());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (userDetails.getPassword() != null &amp;&amp; !userDetails.getPassword().isEmpty()) {</b>
+<b class="nc">&nbsp;                existingUser.setPassword(passwordEncoder.encode(userDetails.getPassword()));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (userDetails.getIsPrivate() != null) {</b>
+<b class="nc">&nbsp;                existingUser.setIsPrivate(userDetails.getIsPrivate());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            CyUser updated = userRepo.save(existingUser);</b>
+<b class="nc">&nbsp;            updated.setPassword(null);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(updated);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(&quot;{\&quot;message\&quot;:\&quot;Error updating user\&quot;}&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // DELETE user by ID
+&nbsp;    @DeleteMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; deleteUser(@PathVariable Long id) {
+&nbsp;        try {
+<b class="nc">&nbsp;            if (userRepo.existsById(id)) {</b>
+<b class="nc">&nbsp;                userRepo.deleteById(id);</b>
+<b class="nc">&nbsp;                return ResponseEntity.ok(&quot;{\&quot;message\&quot;:\&quot;User deleted successfully\&quot;}&quot;);</b>
+&nbsp;            }
+<b class="nc">&nbsp;            return ResponseEntity.notFound().build();</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(&quot;{\&quot;message\&quot;:\&quot;Error deleting user\&quot;}&quot;);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // Helper method - Force @iastate.edu email
+&nbsp;    private boolean isValidIaStateEmail(String email) {
+<b class="pc">&nbsp;        if (email == null || email.isEmpty()) {</b>
+<b class="nc">&nbsp;            return false;</b>
+&nbsp;        }
+<b class="fc">&nbsp;        return email.toLowerCase().endsWith(&quot;@iastate.edu&quot;);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-11 00:31</div>
+</div>
+</body>
+</html>

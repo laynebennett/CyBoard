@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/menu_overlay_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#80000000"
+    android:clickable="true"
+    android:focusable="true"
+    android:visibility="gone">
+
+    <!-- Slide Menu Container -->
+    <LinearLayout
+        android:id="@+id/slide_menu_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/card_bg"
+        android:elevation="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp"
+        android:clickable="true"
+        android:focusable="true">
+
+        <!-- Slide Handle Bar -->
+        <View
+            android:id="@+id/slide_handle_bar"
+            android:layout_width="60dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="12dp"
+            android:background="@color/text_secondary"
+            android:alpha="0.6" />
+
+        <!-- Menu Options ScrollView -->
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxHeight="400dp"
+            android:fillViewport="false">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <!-- Menu Option: Edit Profile -->
+                <Button
+                    android:id="@+id/menu_option_edit"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="✏️ Edit Profile"
+                    android:textSize="16sp"
+                    android:textColor="@color/text_primary"
+                    android:background="@drawable/menu_option_background"
+                    android:gravity="start|center_vertical"
+                    android:paddingStart="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:elevation="2dp" />
+
+                <!-- Menu Option: Create Tag -->
+                <Button
+                    android:id="@+id/menu_option_create_tag"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="➕ Create Tag"
+                    android:textSize="16sp"
+                    android:textColor="@color/text_primary"
+                    android:background="@drawable/menu_option_background"
+                    android:gravity="start|center_vertical"
+                    android:paddingStart="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:elevation="2dp" />
+
+                <!-- Menu Option: Select Tags -->
+                <Button
+                    android:id="@+id/menu_option_select_tags"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="🏷️ Select Tags"
+                    android:textSize="16sp"
+                    android:textColor="@color/text_primary"
+                    android:background="@drawable/menu_option_background"
+                    android:gravity="start|center_vertical"
+                    android:paddingStart="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:elevation="2dp" />
+
+                <!-- Menu Option: Filter Tags -->
+                <Button
+                    android:id="@+id/menu_option_filter_tags"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="🔍 Filter by Tags"
+                    android:textSize="16sp"
+                    android:textColor="@color/text_primary"
+                    android:background="@drawable/menu_option_background"
+                    android:gravity="start|center_vertical"
+                    android:paddingStart="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:elevation="2dp" />
+
+                <!-- Menu Option: Filter & Sort Posts -->
+                <Button
+                    android:id="@+id/menu_option_filter_sort"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="📊 Filter &amp; Sort Posts"
+                    android:textSize="16sp"
+                    android:textColor="@color/text_primary"
+                    android:background="@drawable/menu_option_background"
+                    android:gravity="start|center_vertical"
+                    android:paddingStart="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:elevation="2dp" />
+
+                <!-- Menu Option: Post Statistics -->
+                <Button
+                    android:id="@+id/menu_option_statistics"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="📈 Post Statistics"
+                    android:textSize="16sp"
+                    android:textColor="@color/text_primary"
+                    android:background="@drawable/menu_option_background"
+                    android:gravity="start|center_vertical"
+                    android:paddingStart="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:elevation="2dp" />
+
+                <!-- Menu Option: Group Chat -->
+                <Button
+                    android:id="@+id/menu_option_group_chat"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="💬 Group Chat"
+                    android:textSize="16sp"
+                    android:textColor="@color/text_primary"
+                    android:background="@drawable/menu_option_background"
+                    android:gravity="start|center_vertical"
+                    android:paddingStart="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:elevation="2dp" />
+
+                <!-- Menu Option: Account -->
+                <Button
+                    android:id="@+id/menu_option_account"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="👤 Account"
+                    android:textSize="16sp"
+                    android:textColor="@color/text_primary"
+                    android:background="@drawable/menu_option_background"
+                    android:gravity="start|center_vertical"
+                    android:paddingStart="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:elevation="2dp" />
+
+                <!-- Theme Toggle -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/menu_option_background"
+                    android:padding="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:elevation="2dp"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="🌓 Theme"
+                        android:textSize="16sp"
+                        android:textColor="@color/text_primary" />
+                    <TextView
+                        android:id="@+id/theme_status_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Dark"
+                        android:textSize="14sp"
+                        android:textColor="@color/text_secondary" />
+                </LinearLayout>
+                <Button
+                    android:id="@+id/admin_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="🛠️ Admin Panel"
+                    android:textSize="16sp"
+                    android:textColor="@color/text_primary"
+                    android:background="@drawable/menu_option_background"
+                    android:gravity="start|center_vertical"
+                    android:paddingStart="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:elevation="2dp" />
+                <Button
+                    android:id="@+id/menu_option_market"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="🛒 Marketplace"
+                    android:textSize="16sp"
+                    android:textColor="@color/text_primary"
+                    android:background="@drawable/menu_option_background"
+                    android:gravity="start|center_vertical"
+                    android:paddingStart="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:elevation="2dp" />
+
+                <!-- Menu Option: Logout -->
+                <Button
+                    android:id="@+id/menu_option_logout"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:text="🚪 Logout"
+                    android:textSize="16sp"
+                    android:textColor="@color/is_red"
+                    android:background="@drawable/menu_option_background"
+                    android:gravity="start|center_vertical"
+                    android:paddingStart="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:elevation="2dp" />
+
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+    </LinearLayout>
+
+</FrameLayout>
+

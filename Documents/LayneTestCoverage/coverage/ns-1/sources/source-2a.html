@@ -1,0 +1,198 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > OAuth2LoginSuccessHandler</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.cyboard.app</a>
+</div>
+
+<h1>Coverage Summary for Class: OAuth2LoginSuccessHandler (coms309.cyboard.app)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">OAuth2LoginSuccessHandler</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    33.3%
+  </span>
+  <span class="absValue">
+    (1/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    3.3%
+  </span>
+  <span class="absValue">
+    (1/30)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.cyboard.app;
+&nbsp;
+&nbsp;import jakarta.servlet.http.HttpServletRequest;
+&nbsp;import jakarta.servlet.http.HttpServletResponse;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+&nbsp;import org.springframework.security.core.Authentication;
+&nbsp;import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
+&nbsp;import org.springframework.stereotype.Component;
+&nbsp;
+&nbsp;import java.io.IOException;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;@Component
+&nbsp;@ConditionalOnProperty(
+&nbsp;        name = &quot;spring.security.oauth2.client.registration.google.client-id&quot;,
+&nbsp;        matchIfMissing = false
+&nbsp;)
+<b class="fc">&nbsp;public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CyUserRepo userRepo;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private AdminRepo adminRepo;
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
+&nbsp;                                        Authentication authentication) throws IOException {
+&nbsp;
+<b class="nc">&nbsp;        CustomOAuth2User oauthUser = (CustomOAuth2User) authentication.getPrincipal();</b>
+&nbsp;
+<b class="nc">&nbsp;        String email = oauthUser.getEmail();</b>
+<b class="nc">&nbsp;        String name = oauthUser.getName();</b>
+<b class="nc">&nbsp;        String googleId = oauthUser.getGoogleId();</b>
+&nbsp;
+&nbsp;        // Check if user exists by Google ID first
+<b class="nc">&nbsp;        Optional&lt;CyUser&gt; userByGoogleId = userRepo.findByGoogleId(googleId);</b>
+&nbsp;        CyUser user;
+&nbsp;
+<b class="nc">&nbsp;        if (userByGoogleId.isPresent()) {</b>
+<b class="nc">&nbsp;            user = userByGoogleId.get();</b>
+&nbsp;        } else {
+&nbsp;            // Check if email already exists
+<b class="nc">&nbsp;            Optional&lt;CyUser&gt; userByEmail = userRepo.findByEmail(email);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (userByEmail.isPresent()) {</b>
+&nbsp;                // Link Google account to existing user
+<b class="nc">&nbsp;                user = userByEmail.get();</b>
+<b class="nc">&nbsp;                user.setGoogleId(googleId);</b>
+<b class="nc">&nbsp;                user.setAuthProvider(&quot;GOOGLE&quot;);</b>
+<b class="nc">&nbsp;                userRepo.save(user);</b>
+&nbsp;            } else {
+&nbsp;                // Create new user
+<b class="nc">&nbsp;                user = new CyUser();</b>
+<b class="nc">&nbsp;                user.setEmail(email);</b>
+<b class="nc">&nbsp;                user.setUsername(generateUniqueUsername(email));</b>
+<b class="nc">&nbsp;                user.setGoogleId(googleId);</b>
+<b class="nc">&nbsp;                user.setAuthProvider(&quot;GOOGLE&quot;);</b>
+<b class="nc">&nbsp;                user.setIsPrivate(false);</b>
+<b class="nc">&nbsp;                user.setPassword(null); // OAuth users don&#39;t have passwords</b>
+<b class="nc">&nbsp;                userRepo.save(user);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        // Redirect to user profile
+<b class="nc">&nbsp;        response.sendRedirect(&quot;/users/&quot; + user.getId());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private String generateUniqueUsername(String email) {
+<b class="nc">&nbsp;        String baseUsername = email.split(&quot;@&quot;)[0];</b>
+<b class="nc">&nbsp;        String username = baseUsername;</b>
+<b class="nc">&nbsp;        int counter = 1;</b>
+&nbsp;
+<b class="nc">&nbsp;        while (userRepo.existsByUsername(username)) {</b>
+<b class="nc">&nbsp;            username = baseUsername + counter;</b>
+<b class="nc">&nbsp;            counter++;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return username;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-11 00:31</div>
+</div>
+</body>
+</html>

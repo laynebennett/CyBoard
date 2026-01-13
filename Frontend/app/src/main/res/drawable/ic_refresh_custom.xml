@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Hand-drawn refresh icon with gaps and imperfections -->
+    <!-- Top arrow - slightly off center -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M19,9.5
+        L20.8,11.2
+        L19.8,12.2
+        L18.5,10.8
+        L17.2,9.5
+        L19,9.5z" />
+    <!-- Top arc segment - imperfect curve -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M17,7
+        Q18.5,5.5 19.5,6.5
+        Q20.5,7.5 20,9
+        Q19.5,8.5 18.5,8
+        Q17.5,7.5 17,7z" />
+    <!-- Left arc segment - different curve -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M20,11
+        Q21,12.5 20.5,14
+        Q20,15.5 18.5,16.5
+        Q19,15 19,13.5
+        Q19,12 20,11z" />
+    <!-- Bottom arrow - not aligned -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,14.5
+        L3.2,12.8
+        L4.2,11.8
+        L5.5,13.2
+        L6.8,14.5
+        L5,14.5z" />
+    <!-- Bottom arc segment - different shape -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7,17
+        Q5.5,18.5 4.5,17.5
+        Q3.5,16.5 4,15
+        Q4.5,15.5 5.5,16
+        Q6.5,16.5 7,17z" />
+    <!-- Right arc segment - slight gap -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4,13
+        Q3,11.5 3.5,10
+        Q4,8.5 5.5,7.5
+        Q5,9 5,10.5
+        Q5,12 4,13z" />
+</vector>
+

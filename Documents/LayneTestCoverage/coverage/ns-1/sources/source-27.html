@@ -1,0 +1,220 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > ImageStorage</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.cyboard.app</a>
+</div>
+
+<h1>Coverage Summary for Class: ImageStorage (coms309.cyboard.app)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">ImageStorage</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66.7%
+  </span>
+  <span class="absValue">
+    (4/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    89.7%
+  </span>
+  <span class="absValue">
+    (35/39)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.cyboard.app;
+&nbsp;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;import org.springframework.web.multipart.MultipartFile;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.MediaType;
+&nbsp;import java.awt.image.BufferedImage;
+&nbsp;import java.io.*;
+&nbsp;import java.util.Iterator;
+&nbsp;import javax.imageio.*;
+&nbsp;import javax.imageio.stream.*;
+&nbsp;import java.nio.file.Files;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/image&quot;)
+<b class="fc">&nbsp;public class ImageStorage {</b>
+&nbsp;
+<b class="fc">&nbsp;    private String imagePath = &quot;/tmp/images/&quot;;</b>
+&nbsp;
+&nbsp;    @PostMapping
+&nbsp;    public String uploadImage(@RequestParam(&quot;image&quot;) MultipartFile file,
+&nbsp;                              @RequestParam(value = &quot;quality&quot;, defaultValue = &quot;0.5&quot;) float quality) {
+&nbsp;        try {
+<b class="fc">&nbsp;            File dir = new File(imagePath);</b>
+<b class="pc">&nbsp;            if (!dir.exists()) {</b>
+<b class="nc">&nbsp;                dir.mkdirs();</b>
+&nbsp;            }
+&nbsp;
+<b class="fc">&nbsp;            String fileName = file.getOriginalFilename();</b>
+<b class="fc">&nbsp;            String compressedName = &quot;compressed_&quot; + fileName;</b>
+&nbsp;
+&nbsp;            // Convert MultipartFile to temporary File
+<b class="fc">&nbsp;            File tempFile = File.createTempFile(&quot;upload_&quot;, fileName);</b>
+<b class="fc">&nbsp;            file.transferTo(tempFile);</b>
+&nbsp;
+&nbsp;            // Compress the image
+<b class="fc">&nbsp;            File compressedFile = imageCompression(tempFile, fileName, quality);</b>
+&nbsp;
+&nbsp;            // Move compressed file to final location
+<b class="fc">&nbsp;            String filePath = imagePath + compressedName;</b>
+<b class="fc">&nbsp;            Files.copy(compressedFile.toPath(), new File(filePath).toPath(),</b>
+&nbsp;                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+&nbsp;
+&nbsp;            // Clean up temporary files
+<b class="fc">&nbsp;            tempFile.delete();</b>
+<b class="fc">&nbsp;            compressedFile.delete();</b>
+&nbsp;
+&nbsp;            // Create URL (use relative path, not full filesystem path)
+<b class="fc">&nbsp;            String imageURL = &quot;http://coms-3090-012.class.las.iastate.edu:8080/image/&quot; + compressedName;</b>
+&nbsp;
+&nbsp;            //NEED TO ADD IMAGEURL TO MYSQL
+&nbsp;
+<b class="fc">&nbsp;            return imageURL;</b>
+&nbsp;
+&nbsp;        } catch (Exception ex) {
+<b class="nc">&nbsp;            ex.printStackTrace();</b>
+<b class="nc">&nbsp;            return &quot;Upload failed. &quot; + ex.getMessage();</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(path = &quot;/{imageName}&quot;, produces = MediaType.IMAGE_JPEG_VALUE)
+&nbsp;    public byte[] getImageById(@PathVariable String imageName) throws IOException {
+<b class="fc">&nbsp;        File imageFile = new File(imagePath + imageName);</b>
+<b class="fc">&nbsp;        if (!imageFile.exists()) {</b>
+<b class="fc">&nbsp;            throw new IOException(&quot;Image not found: &quot; + imageName);</b>
+&nbsp;        }
+<b class="fc">&nbsp;        return Files.readAllBytes(imageFile.toPath());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @DeleteMapping(&quot;/{imageName}&quot;)
+&nbsp;    public String deleteImage(@PathVariable String imageName) {
+<b class="fc">&nbsp;        File file = new File(imagePath + imageName);</b>
+<b class="pc">&nbsp;        if (file.delete()) {</b>
+<b class="fc">&nbsp;            return &quot;File deleted successfully&quot;;</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            return &quot;Failed to delete the file&quot;;</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private File imageCompression(File input, String fileName, float quality) throws IOException {
+<b class="fc">&nbsp;        BufferedImage image = ImageIO.read(input);</b>
+&nbsp;
+<b class="fc">&nbsp;        File compressedImageFile = File.createTempFile(&quot;compressed_&quot;, fileName);</b>
+<b class="fc">&nbsp;        OutputStream os = new FileOutputStream(compressedImageFile);</b>
+&nbsp;
+<b class="fc">&nbsp;        Iterator&lt;ImageWriter&gt; writers = ImageIO.getImageWritersByFormatName(&quot;jpg&quot;);</b>
+<b class="fc">&nbsp;        ImageWriter writer = writers.next();</b>
+&nbsp;
+<b class="fc">&nbsp;        ImageOutputStream ios = ImageIO.createImageOutputStream(os);</b>
+<b class="fc">&nbsp;        writer.setOutput(ios);</b>
+&nbsp;
+<b class="fc">&nbsp;        ImageWriteParam param = writer.getDefaultWriteParam();</b>
+&nbsp;
+<b class="fc">&nbsp;        param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);</b>
+<b class="fc">&nbsp;        param.setCompressionQuality(quality);</b>
+<b class="fc">&nbsp;        writer.write(null, new IIOImage(image, null, null), param);</b>
+&nbsp;
+&nbsp;        os.close();
+&nbsp;        ios.close();
+<b class="fc">&nbsp;        writer.dispose();</b>
+&nbsp;
+<b class="fc">&nbsp;        return compressedImageFile;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-11 00:31</div>
+</div>
+</body>
+</html>

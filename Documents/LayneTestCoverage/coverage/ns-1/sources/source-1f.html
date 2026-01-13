@@ -1,0 +1,277 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CyUser</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.cyboard.app</a>
+</div>
+
+<h1>Coverage Summary for Class: CyUser (coms309.cyboard.app)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CyUser</td>
+<td class="coverageStat">
+  <span class="percent">
+    78.3%
+  </span>
+  <span class="absValue">
+    (18/23)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    60%
+  </span>
+  <span class="absValue">
+    (18/30)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">CyUser$HibernateInstantiator$uxlSHc3K</td>
+  </tr>
+  <tr>
+    <td class="name">CyUser$HibernateProxy$oVA1vVIb</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    78.3%
+  </span>
+  <span class="absValue">
+    (18/23)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    60%
+  </span>
+  <span class="absValue">
+    (18/30)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.cyboard.app;
+&nbsp;
+&nbsp;import com.fasterxml.jackson.annotation.JsonIgnore;
+&nbsp;import jakarta.persistence.*;
+&nbsp;import com.fasterxml.jackson.annotation.JsonProperty;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;users&quot;)
+&nbsp;public class CyUser {
+&nbsp;
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    @Column(unique = true, nullable = false)
+&nbsp;    private String username;
+&nbsp;
+&nbsp;    @Column(unique = true, nullable = false)
+&nbsp;    private String email;
+&nbsp;
+&nbsp;    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+&nbsp;    private String password;
+&nbsp;
+&nbsp;    private Boolean isPrivate;
+&nbsp;
+&nbsp;    private int followers;
+&nbsp;
+&nbsp;    private int following;
+&nbsp;
+&nbsp;    // NEW FIELDS FOR GOOGLE OAUTH
+&nbsp;    @Column(name = &quot;google_id&quot;, unique = true)
+&nbsp;    private String googleId;
+&nbsp;
+&nbsp;    @Column(name = &quot;auth_provider&quot;)
+&nbsp;    private String authProvider;
+&nbsp;
+&nbsp;    @OneToMany(mappedBy = &quot;user&quot;)
+&nbsp;    @JsonIgnore
+&nbsp;    private List&lt;CyPost&gt; posts;
+&nbsp;
+<b class="fc">&nbsp;    public CyUser() {}</b>
+&nbsp;
+<b class="nc">&nbsp;    public CyUser(String username, String email, String password, Boolean isPrivate) {</b>
+<b class="nc">&nbsp;        this.username = username;</b>
+<b class="nc">&nbsp;        this.email = email;</b>
+<b class="nc">&nbsp;        this.password = password;</b>
+<b class="nc">&nbsp;        this.isPrivate = isPrivate;</b>
+<b class="nc">&nbsp;        this.followers = 0;</b>
+<b class="nc">&nbsp;        this.following = 0;</b>
+<b class="nc">&nbsp;        this.authProvider = &quot;LOCAL&quot;;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // EXISTING GETTERS AND SETTERS
+&nbsp;    public Long getId() {
+<b class="fc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setId(Long id) {
+<b class="fc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getUsername() {
+<b class="fc">&nbsp;        return username;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setUsername(String username) {
+<b class="fc">&nbsp;        this.username = username;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getEmail() {
+<b class="fc">&nbsp;        return email;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setEmail(String email) {
+<b class="fc">&nbsp;        this.email = email;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getPassword() {
+<b class="fc">&nbsp;        return password;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPassword(String password) {
+<b class="fc">&nbsp;        this.password = password;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Boolean getIsPrivate() {
+<b class="fc">&nbsp;        return isPrivate;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setIsPrivate(Boolean isPrivate) {
+<b class="fc">&nbsp;        this.isPrivate = isPrivate;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public int getFollowers() {
+<b class="fc">&nbsp;        return followers;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setFollowers(int followers) {
+<b class="fc">&nbsp;        this.followers = followers;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public int getFollowing() {
+<b class="fc">&nbsp;        return following;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setFollowing(int following) {
+<b class="fc">&nbsp;        this.following = following;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;CyPost&gt; getPosts() {
+<b class="nc">&nbsp;        return posts;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPosts(List&lt;CyPost&gt; posts) {
+<b class="nc">&nbsp;        this.posts = posts;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // NEW GETTERS AND SETTERS FOR OAUTH
+&nbsp;    public String getGoogleId() {
+<b class="fc">&nbsp;        return googleId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setGoogleId(String googleId) {
+<b class="nc">&nbsp;        this.googleId = googleId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getAuthProvider() {
+<b class="fc">&nbsp;        return authProvider;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setAuthProvider(String authProvider) {
+<b class="fc">&nbsp;        this.authProvider = authProvider;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public String toString() {
+<b class="nc">&nbsp;        return this.username != null ? this.username : &quot;User ID: &quot; + this.id;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-11 00:31</div>
+</div>
+</body>
+</html>

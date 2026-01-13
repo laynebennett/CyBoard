@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/dark_bg"
+    android:fitsSystemWindows="true">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="16dp"
+        android:background="@color/card_bg"
+        android:elevation="4dp">
+
+        <Button
+            android:id="@+id/backBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="← Back"
+            android:textSize="14sp"
+            android:textColor="@color/white"
+            android:background="@drawable/button_red_style"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:layout_marginEnd="16dp" />
+
+        <TextView
+            android:id="@+id/groupInfoTv"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Not connected"
+            android:textSize="16sp"
+            android:textColor="@color/text_primary"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/leave_group_btn"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="Leave"
+            android:textSize="12sp"
+            android:textColor="@color/white"
+            android:background="@drawable/button_red_style"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:layout_marginStart="8dp"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+    <!-- Group Connection Section -->
+    <LinearLayout
+        android:id="@+id/group_connection_section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:background="@color/card_bg"
+        android:layout_margin="16dp"
+        android:elevation="2dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Group Chat"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Create Group"
+            android:textSize="14sp"
+            android:textColor="@color/is_light_red"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <EditText
+            android:id="@+id/groupNameEdt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter Group Name"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
+            android:background="@drawable/edit_text_style"
+            android:padding="12dp"
+            android:layout_marginBottom="8dp"
+            android:textSize="16sp" />
+        
+        <EditText
+            android:id="@+id/groupPasswordEdt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter Password (required for private groups)"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
+            android:background="@drawable/edit_text_style"
+            android:padding="12dp"
+            android:layout_marginBottom="8dp"
+            android:textSize="16sp"
+            android:inputType="textPassword"
+            android:visibility="gone" />
+        
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp">
+            
+            <Button
+                android:id="@+id/createPublicGroupBtn"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="🌐 Create Public"
+                android:textSize="12sp"
+                android:textColor="@color/white"
+                android:background="@drawable/button_red_style"
+                android:layout_marginEnd="4dp"
+                android:padding="8dp" />
+            
+            <Button
+                android:id="@+id/createPrivateGroupBtn"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="🔒 Create Private"
+                android:textSize="12sp"
+                android:textColor="@color/white"
+                android:background="@drawable/button_red_style"
+                android:layout_marginStart="4dp"
+                android:padding="8dp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Or Join Existing Group"
+            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
+            android:layout_marginBottom="8dp" />
+
+        <EditText
+            android:id="@+id/groupIdEdt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter Group Name to join"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
+            android:background="@drawable/edit_text_style"
+            android:padding="12dp"
+            android:layout_marginBottom="8dp"
+            android:textSize="16sp" />
+        
+        <EditText
+            android:id="@+id/joinPasswordEdt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter Password (if private group)"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
+            android:background="@drawable/edit_text_style"
+            android:padding="12dp"
+            android:layout_marginBottom="12dp"
+            android:textSize="16sp"
+            android:inputType="textPassword" />
+        
+        <Button
+            android:id="@+id/inviteFollowersBtn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="👥 Invite from Followers"
+            android:textSize="13sp"
+            android:textColor="@color/white"
+            android:background="@drawable/button_red_style"
+            android:layout_marginBottom="8dp"
+            android:elevation="2dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+
+            <Button
+                android:id="@+id/joinGroupBtn"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Join Group"
+                android:textSize="13sp"
+                android:textColor="@color/white"
+                android:background="@drawable/button_red_style"
+                android:layout_marginStart="4dp"
+                android:elevation="2dp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Messages RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/messagesRecyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="8dp" />
+
+    <!-- Message Input Section -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        android:background="@color/card_bg"
+        android:elevation="4dp">
+
+        <EditText
+            android:id="@+id/msgEdt"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="Type a message..."
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
+            android:background="@drawable/edit_text_style"
+            android:padding="12dp"
+            android:layout_marginEnd="8dp"
+            android:textSize="16sp"
+            android:maxLines="3" />
+
+        <Button
+            android:id="@+id/sendBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="Send"
+            android:textSize="14sp"
+            android:textColor="@color/white"
+            android:background="@drawable/button_red_style"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:elevation="2dp" />
+
+    </LinearLayout>
+
+    <!-- Legacy TextView (hidden, kept for compatibility) -->
+    <TextView
+        android:id="@+id/msgTv"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:visibility="gone" />
+
+</LinearLayout>
+

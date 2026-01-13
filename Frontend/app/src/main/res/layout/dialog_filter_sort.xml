@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:maxHeight="500dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:background="@color/card_bg">
+
+        <!-- Sort Section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Sort By:"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/is_red"
+            android:layout_marginBottom="12dp" />
+
+        <RadioGroup
+            android:id="@+id/sort_radio_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="24dp"
+            android:background="@drawable/menu_option_background"
+            android:padding="8dp">
+
+            <RadioButton
+                android:id="@+id/sort_newest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Newest First"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:padding="8dp"
+                android:checked="true"
+                android:buttonTint="@color/is_red" />
+
+            <RadioButton
+                android:id="@+id/sort_oldest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Oldest First"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:padding="8dp"
+                android:buttonTint="@color/is_red" />
+
+            <RadioButton
+                android:id="@+id/sort_most_liked"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Most Liked"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:padding="8dp"
+                android:buttonTint="@color/is_red" />
+
+            <RadioButton
+                android:id="@+id/sort_most_comments"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Most Comments"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:padding="8dp"
+                android:buttonTint="@color/is_red" />
+
+        </RadioGroup>
+
+        <!-- Filter Section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Filter By:"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/is_red"
+            android:layout_marginBottom="12dp" />
+
+        <RadioGroup
+            android:id="@+id/filter_radio_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/menu_option_background"
+            android:padding="8dp">
+
+            <RadioButton
+                android:id="@+id/filter_all"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="All Posts"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:padding="8dp"
+                android:checked="true"
+                android:buttonTint="@color/is_red" />
+
+            <RadioButton
+                android:id="@+id/filter_my_posts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="My Posts"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:padding="8dp"
+                android:buttonTint="@color/is_red" />
+
+            <RadioButton
+                android:id="@+id/filter_liked_posts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Liked Posts"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:padding="8dp"
+                android:buttonTint="@color/is_red" />
+
+            <RadioButton
+                android:id="@+id/filter_with_images"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Posts with Images"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:padding="8dp"
+                android:buttonTint="@color/is_red" />
+
+            <RadioButton
+                android:id="@+id/filter_text_only"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Text Only"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:padding="8dp"
+                android:buttonTint="@color/is_red" />
+
+        </RadioGroup>
+
+    </LinearLayout>
+
+</ScrollView>
